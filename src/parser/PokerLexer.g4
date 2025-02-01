@@ -1,4 +1,4 @@
-lexer grammar TinyHTMLLexer;
+lexer grammar PokerLexer;
 
 // (DEFAULT_MODE)
 TITLE_START: 'Title:' WS* -> mode(TEXT_MODE);

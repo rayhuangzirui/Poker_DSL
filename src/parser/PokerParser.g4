@@ -1,5 +1,5 @@
-parser grammar TinyHTMLParser;
-options { tokenVocab=TinyHTMLLexer; }
+parser grammar PokerParser;
+options { tokenVocab=PokerLexer; }
 
 // Grammar
 program : title table* EOF;

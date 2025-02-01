@@ -13,7 +13,7 @@ import ast.*;
 import java.util.List;
 public class ParserTest {
 
-    TinyHTMLParser.ProgramContext parseSlideExample() {
+    PokerParser.ProgramContext parseSlideExample() {
         String slideInput = "Title: My Day\n" +
             "Table:\n" +
             "[Date | Time | Activity ]\n" +
@@ -24,10 +24,10 @@ public class ParserTest {
             "[Date | Lecture | Slides ]\n" +
             "[Sept 10 | Welcome to 410 | <a href=\"nowhere.html\">this goes nowhere</a>]\n" +
             "[Sept 15 | Final exam | Q&A slides will be posted]";
-        TinyHTMLLexer lexer = new TinyHTMLLexer(CharStreams.fromString(slideInput));
+        PokerLexer lexer = new PokerLexer(CharStreams.fromString(slideInput));
         lexer.reset();
         TokenStream tokens = new CommonTokenStream(lexer);
-        TinyHTMLParser parser = new TinyHTMLParser(tokens);
+        PokerParser parser = new PokerParser(tokens);
         return parser.program();
     }
 
@@ -37,17 +37,17 @@ public class ParserTest {
     // (it's not even clear that there is a meaningful equals() method on parse tree nodes in the generated code)
     @Test
     void lectureExampleTest() {
-        TinyHTMLParser.ProgramContext p = parseSlideExample();
+        PokerParser.ProgramContext p = parseSlideExample();
         assertEquals(4,p.children.size());
         // why 4? Because ANTLR represents a special "EOF" (end of file) token as a final child of this node
 
-        assertInstanceOf(TinyHTMLParser.TableContext.class, p.children.get(1));
-        TinyHTMLParser.TableContext firstTable = (TinyHTMLParser.TableContext) p.children.get(1);
+        assertInstanceOf(PokerParser.TableContext.class, p.children.get(1));
+        PokerParser.TableContext firstTable = (PokerParser.TableContext) p.children.get(1);
 
         assertEquals(4, firstTable.children.size()); // the initial "Table:" token is also a child (as it's part of the parser rule)
-        assertInstanceOf(TinyHTMLParser.BoldrowContext.class, firstTable.children.get(1));
+        assertInstanceOf(PokerParser.BoldrowContext.class, firstTable.children.get(1));
 
-        TinyHTMLParser.BoldrowContext boldRow = (TinyHTMLParser.BoldrowContext) firstTable.children.get(1);
+        PokerParser.BoldrowContext boldRow = (PokerParser.BoldrowContext) firstTable.children.get(1);
         assertEquals(1,boldRow.children.size());
         // it's 1 because the "boldrow: row" rule means a nesting of objects in the parse tree (not relevant to us)
     }

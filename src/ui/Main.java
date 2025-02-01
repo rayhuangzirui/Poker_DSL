@@ -5,9 +5,7 @@ import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.TokenStream;
-import parser.TinyHTMLLexer;
-import parser.TinyHTMLParser;
-import parser.ParseToASTVisitor;
+import parser.*;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -15,7 +13,7 @@ import java.io.PrintWriter;
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        TinyHTMLLexer lexer = new TinyHTMLLexer(CharStreams.fromFileName("input.thtml"));
+        PokerLexer lexer = new PokerLexer(CharStreams.fromFileName("input.poker"));
         for (Token token : lexer.getAllTokens()) {
             System.out.println(token);
         }
@@ -23,7 +21,7 @@ public class Main {
         TokenStream tokens = new CommonTokenStream(lexer);
         System.out.println("Done tokenizing");
 
-        TinyHTMLParser parser = new TinyHTMLParser(tokens);
+        PokerParser parser = new PokerParser(tokens);
         ParseToASTVisitor visitor = new ParseToASTVisitor();
         Node parsedProgram = parser.program().accept(visitor);
         System.out.println("Done parsing");
