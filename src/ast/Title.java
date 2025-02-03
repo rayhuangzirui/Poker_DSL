@@ -1,7 +1,5 @@
 package ast;
 
-import libs.Node;
-
 import java.io.PrintWriter;
 
 public class Title extends Node{

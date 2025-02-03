@@ -1,6 +1,6 @@
 package ui;
 
-import libs.Node;
+import ast.Node;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;

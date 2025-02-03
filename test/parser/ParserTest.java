@@ -1,16 +1,11 @@
 package parser;
 
-import libs.Node;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.TokenStream;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import ast.*;
-
-import java.util.List;
 public class ParserTest {
 
     PokerParser.ProgramContext parseSlideExample() {
@@ -38,18 +33,11 @@ public class ParserTest {
     @Test
     void lectureExampleTest() {
         PokerParser.ProgramContext p = parseSlideExample();
-        assertEquals(4,p.children.size());
+        assertEquals(2,p.children.size());
         // why 4? Because ANTLR represents a special "EOF" (end of file) token as a final child of this node
 
-        assertInstanceOf(PokerParser.TableContext.class, p.children.get(1));
-        PokerParser.TableContext firstTable = (PokerParser.TableContext) p.children.get(1);
-
-        assertEquals(4, firstTable.children.size()); // the initial "Table:" token is also a child (as it's part of the parser rule)
-        assertInstanceOf(PokerParser.BoldrowContext.class, firstTable.children.get(1));
-
-        PokerParser.BoldrowContext boldRow = (PokerParser.BoldrowContext) firstTable.children.get(1);
-        assertEquals(1,boldRow.children.size());
-        // it's 1 because the "boldrow: row" rule means a nesting of objects in the parse tree (not relevant to us)
+        assertInstanceOf(PokerParser.TitleContext.class, p.children.get(1));
+        PokerParser.TitleContext title = (PokerParser.TitleContext) p.children.get(1);
     }
 
 }
