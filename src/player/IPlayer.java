@@ -1,8 +1,8 @@
-package playerstrategy;
+package player;
 
 import libs.Action;
 import libs.GameState;
 
-public interface IPlayerStrategy {
+public interface IPlayer {
     Action decideAction(GameState gameState);
 }

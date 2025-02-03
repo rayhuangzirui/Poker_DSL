@@ -1,10 +1,10 @@
-package playerstrategy;
+package player;
 
 import libs.Action;
 import libs.GameState;
 
-public class PlayerStrategy implements IPlayerStrategy {
-    PlayerStrategy(ast.PlayerStrategy playerStrategy) {
+public class Player implements IPlayer {
+    Player(ast.PlayerStrategy playerStrategy) {
         // TODO
     }
 
