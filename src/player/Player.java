@@ -2,10 +2,14 @@ package player;
 
 import libs.Action;
 import libs.GameState;
+import strategy.IStrategy;
 
 public class Player implements IPlayer {
-    Player(ast.PlayerStrategy playerStrategy) {
-        // TODO
+    IStrategy strategy = null;
+
+    @Override
+    public void assignStrategy(IStrategy strategy) {
+        this.strategy = strategy;
     }
 
     @Override
