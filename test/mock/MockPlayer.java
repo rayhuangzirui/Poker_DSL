@@ -1,8 +1,9 @@
-package player;
+package mock;
 
 import libs.Action;
 import libs.Fold;
 import libs.GameState;
+import player.IPlayer;
 
 public class MockPlayer implements IPlayer {
     @Override

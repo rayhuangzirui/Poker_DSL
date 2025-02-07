@@ -7,7 +7,7 @@ import libs.Street;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import player.IPlayer;
-import player.MockPlayer;
+import mock.MockPlayer;
 
 
 public class RoundManagerTest {
