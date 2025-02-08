@@ -38,6 +38,22 @@ public class GameState {
         this.holeCards = hole_cards;
     }
 
+    public float getSB() {
+        return SB;
+    }
+
+    public void setSB(float SB) {
+        this.SB = SB;
+    }
+
+    public float getBB() {
+        return BB;
+    }
+
+    public void setBB(float BB) {
+        this.BB = BB;
+    }
+
     public Card[] getFlop() {
         return flop;
     }
@@ -78,12 +94,12 @@ public class GameState {
         this.street = street;
     }
 
-    public int getPlayer_turn() {
-        return player_turn;
+    public int getPlayerTurn() {
+        return playerTurn;
     }
 
-    public void setPlayer_turn(int player_turn) {
-        this.player_turn = player_turn;
+    public void setPlayerTurn(int playerTurn) {
+        this.playerTurn = playerTurn;
     }
 
     public Action[] getActions() {
@@ -101,6 +117,8 @@ public class GameState {
         gs.setFolded(getFolded());
         gs.setBalances(getBalances());
         gs.setHoleCards(getHoleCards());
+        gs.setSB(getSB());
+        gs.setBB(getBB());
         gs.setFlop(getFlop());
         gs.setTurn(getTurn());
         gs.setRiver(getRiver());
@@ -113,24 +131,26 @@ public class GameState {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         GameState gameState = (GameState) o;
-        return Float.compare(pot, gameState.pot) == 0 && player_turn == gameState.player_turn && Objects.deepEquals(players, gameState.players) && Objects.deepEquals(folded, gameState.folded) && Objects.deepEquals(balances, gameState.balances) && Objects.deepEquals(holeCards, gameState.holeCards) && Objects.deepEquals(flop, gameState.flop) && Objects.deepEquals(turn, gameState.turn) && Objects.deepEquals(river, gameState.river) && street == gameState.street && Objects.deepEquals(actions, gameState.actions);
+        return Float.compare(SB, gameState.SB) == 0 && Float.compare(BB, gameState.BB) == 0 && Float.compare(pot, gameState.pot) == 0 && playerTurn == gameState.playerTurn && Objects.deepEquals(players, gameState.players) && Objects.deepEquals(folded, gameState.folded) && Objects.deepEquals(balances, gameState.balances) && Objects.deepEquals(holeCards, gameState.holeCards) && Objects.deepEquals(flop, gameState.flop) && Objects.deepEquals(turn, gameState.turn) && Objects.deepEquals(river, gameState.river) && street == gameState.street && Objects.deepEquals(actions, gameState.actions);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(Arrays.hashCode(players), Arrays.hashCode(folded), Arrays.hashCode(balances), Arrays.hashCode(holeCards), Arrays.hashCode(flop), Arrays.hashCode(turn), Arrays.hashCode(river), pot, street, player_turn, Arrays.hashCode(actions));
+        return Objects.hash(Arrays.hashCode(players), Arrays.hashCode(folded), Arrays.hashCode(balances), Arrays.hashCode(holeCards), SB, BB, Arrays.hashCode(flop), Arrays.hashCode(turn), Arrays.hashCode(river), pot, street, playerTurn, Arrays.hashCode(actions));
     }
 
     IPlayer[] players;
     boolean[] folded;
     float[] balances;
     Card[] holeCards;
+    float SB;
+    float BB;
     Card[] flop;
     Card[] turn;
     Card[] river;
     float pot;
     Street street;
-    int player_turn;
+    int playerTurn;
     Action[] actions;
 
     public static boolean Validate(GameState gs) {
