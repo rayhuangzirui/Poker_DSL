@@ -10,12 +10,14 @@ public class GameStateBuilder {
     boolean[] folded;
     float[] balances;
     Card[] holeCards;
+    float SB;
+    float BB;
     Card[] flop;
     Card[] turn;
     Card[] river;
     float pot;
     Street street;
-    int player_turn;
+    int playerTurn;
     Action[] actions;
 
     public IPlayer[] getPlayers() {
@@ -48,6 +50,22 @@ public class GameStateBuilder {
 
     public void setHoleCards(Card[] holeCards) {
         this.holeCards = holeCards;
+    }
+
+    public float getSB() {
+        return SB;
+    }
+
+    public void setSB(float SB) {
+        this.SB = SB;
+    }
+
+    public float getBB() {
+        return BB;
+    }
+
+    public void setBB(float BB) {
+        this.BB = BB;
     }
 
     public Card[] getFlop() {
@@ -90,12 +108,12 @@ public class GameStateBuilder {
         this.street = street;
     }
 
-    public int getPlayer_turn() {
-        return player_turn;
+    public int getPlayerTurn() {
+        return playerTurn;
     }
 
-    public void setPlayer_turn(int player_turn) {
-        this.player_turn = player_turn;
+    public void setPlayerTurn(int playerTurn) {
+        this.playerTurn = playerTurn;
     }
 
     public Action[] getActions() {
@@ -108,15 +126,20 @@ public class GameStateBuilder {
 
     public GameState build() throws InvalidGameStateException {
         GameState gs = new GameState();
-        gs.setPlayers(players);
-        gs.setFolded(Objects.requireNonNullElseGet(folded, () -> new boolean[players.length]));
-        gs.setBalances(balances);
-        gs.setHoleCards(holeCards);
-        gs.setHoleCards(Objects.requireNonNullElseGet(holeCards, () -> new Card[players.length*2]));
-        gs.setFlop(flop);
-        gs.setTurn(turn);
-        gs.setRiver(river);
-        gs.setStreet(Objects.requireNonNullElseGet(street, () -> Street.PRE_FLOP));
+        gs.setPlayers(getPlayers());
+        gs.setFolded(Objects.requireNonNullElseGet(getFolded(), () -> new boolean[players.length]));
+        gs.setBalances(getBalances());
+        gs.setHoleCards(getHoleCards());
+        gs.setSB(getSB());
+        gs.setBB(getBB());
+        gs.setHoleCards(Objects.requireNonNullElseGet(getHoleCards(), () -> new Card[players.length*2]));
+        gs.setFlop(getFlop());
+        gs.setTurn(getTurn());
+        gs.setRiver(getRiver());
+        gs.setPot(getPot());
+        gs.setPlayerTurn(getPlayerTurn());
+        gs.setStreet(Objects.requireNonNullElseGet(getStreet(), () -> Street.PRE_FLOP));
+        gs.setActions(getActions());
         if (!GameState.Validate(gs)) {
             throw new InvalidGameStateException();
         }
