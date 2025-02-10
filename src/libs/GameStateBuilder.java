@@ -8,6 +8,8 @@ import java.util.Objects;
 public class GameStateBuilder {
     IPlayer[] players;
     boolean[] folded;
+
+    float[] initialBalances;
     float[] balances;
     Card[] holeCards;
     float SB;
@@ -35,6 +37,10 @@ public class GameStateBuilder {
     public void setFolded(boolean[] folded) {
         this.folded = folded;
     }
+
+    public float[] getInitialBalances() { return initialBalances; }
+
+    public void setInitialBalances(float[] initialBalances) { this.initialBalances = initialBalances; }
 
     public float[] getBalances() {
         return balances;
@@ -128,6 +134,7 @@ public class GameStateBuilder {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
         gs.setFolded(Objects.requireNonNullElseGet(getFolded(), () -> new boolean[players.length]));
+        gs.setInitialBalances(getInitialBalances());
         gs.setBalances(getBalances());
         gs.setHoleCards(getHoleCards());
         gs.setSB(getSB());

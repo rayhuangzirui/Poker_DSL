@@ -22,6 +22,10 @@ public class GameState {
         this.players = players;
     }
 
+    public float[] getInitialBalances() { return initialBalances; }
+
+    public void setInitialBalances(float[] initialBalances) { this.initialBalances = initialBalances; }
+
     public float[] getBalances() {
         return balances;
     }
@@ -115,6 +119,7 @@ public class GameState {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
         gs.setFolded(getFolded());
+        gs.setInitialBalances(getInitialBalances());
         gs.setBalances(getBalances());
         gs.setHoleCards(getHoleCards());
         gs.setSB(getSB());
@@ -127,20 +132,9 @@ public class GameState {
         return gs;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        GameState gameState = (GameState) o;
-        return Float.compare(SB, gameState.SB) == 0 && Float.compare(BB, gameState.BB) == 0 && Float.compare(pot, gameState.pot) == 0 && playerTurn == gameState.playerTurn && Objects.deepEquals(players, gameState.players) && Objects.deepEquals(folded, gameState.folded) && Objects.deepEquals(balances, gameState.balances) && Objects.deepEquals(holeCards, gameState.holeCards) && Objects.deepEquals(flop, gameState.flop) && Objects.deepEquals(turn, gameState.turn) && Objects.deepEquals(river, gameState.river) && street == gameState.street && Objects.deepEquals(actions, gameState.actions);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(Arrays.hashCode(players), Arrays.hashCode(folded), Arrays.hashCode(balances), Arrays.hashCode(holeCards), SB, BB, Arrays.hashCode(flop), Arrays.hashCode(turn), Arrays.hashCode(river), pot, street, playerTurn, Arrays.hashCode(actions));
-    }
-
     IPlayer[] players;
     boolean[] folded;
+    float[] initialBalances;
     float[] balances;
     Card[] holeCards;
     float SB;
@@ -162,6 +156,13 @@ public class GameState {
                     gs.getBalances().length +
                     ") \n");
         };
+        if (gs.getPlayers().length != gs.getInitialBalances().length) {
+            errors.append("Player count (" +
+                    gs.getPlayers().length +
+                    ") does not match initial balance count (" +
+                    gs.getInitialBalances().length +
+                    ") \n");
+        };
         if (gs.getHoleCards().length != 0 && gs.getHoleCards().length != 2*gs.getPlayers().length) {
             errors.append("Player count (" + gs.getPlayers().length +
                     ") does not match expected hole cards count (" + gs.getHoleCards().length +
@@ -179,6 +180,18 @@ public class GameState {
         }
         System.out.println("Error with validating game state: \n" + errors);
         return false;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        GameState gameState = (GameState) o;
+        return Float.compare(getSB(), gameState.getSB()) == 0 && Float.compare(getBB(), gameState.getBB()) == 0 && Float.compare(getPot(), gameState.getPot()) == 0 && getPlayerTurn() == gameState.getPlayerTurn() && Objects.deepEquals(getPlayers(), gameState.getPlayers()) && Objects.deepEquals(getFolded(), gameState.getFolded()) && Objects.deepEquals(getInitialBalances(), gameState.getInitialBalances()) && Objects.deepEquals(getBalances(), gameState.getBalances()) && Objects.deepEquals(getHoleCards(), gameState.getHoleCards()) && Objects.deepEquals(getFlop(), gameState.getFlop()) && Objects.deepEquals(getTurn(), gameState.getTurn()) && Objects.deepEquals(getRiver(), gameState.getRiver()) && getStreet() == gameState.getStreet() && Objects.deepEquals(getActions(), gameState.getActions());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(Arrays.hashCode(getPlayers()), Arrays.hashCode(getFolded()), Arrays.hashCode(getInitialBalances()), Arrays.hashCode(getBalances()), Arrays.hashCode(getHoleCards()), getSB(), getBB(), Arrays.hashCode(getFlop()), Arrays.hashCode(getTurn()), Arrays.hashCode(getRiver()), getPot(), getStreet(), getPlayerTurn(), Arrays.hashCode(getActions()));
     }
 }
 
