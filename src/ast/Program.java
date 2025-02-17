@@ -1,37 +1,21 @@
 package ast;
 
-import java.io.PrintWriter;
-
+import ast.visitor.Visitor;
 
 public class Program extends Node {
-    private final Title title;
-    String start = """
-            <html>
-            <head>
-            <style>
-            td{font-size:44px;font-family:sans-serif}
-            h1{font-size:64px;font-family:sans-serif}
-            </style>
-            </head>
-            <body>
-            """;
-    String end = """
-            </body>
-            </html>
-            """;
+    private final PlayerStrategy strategy;
 
-    public Program(Title title) {
-        this.title = title;
+    public Program(PlayerStrategy strategy) {
+        this.strategy = strategy;
     }
 
-    public Title getTitle() {
-        return title;
+    public PlayerStrategy getStrategy() {
+        return strategy;
     }
 
     @Override
-    public void evaluate(PrintWriter writer) {
-        writer.println(start);
-        title.evaluate(writer);
-        writer.println(end);
+    public <T, U> U accept(Visitor<T,U> v, T param) {
+        return v.visit(this, param);
     }
+
 }
