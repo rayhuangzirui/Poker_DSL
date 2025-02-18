@@ -24,6 +24,11 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
+    public void addAttribute(String key, Object value) {
+        // do nothing
+    }
+
+    @Override
     public Action decideAction(GameState gameState) {
         if (!actions.isEmpty()) {
             return actions.poll();
