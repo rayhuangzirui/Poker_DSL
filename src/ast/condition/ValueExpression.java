@@ -1,6 +1,6 @@
 package ast.condition;
 
-import ast.Visitor;
+import visitor.Visitor;
 
 /**
  * This class is for boolean and numeric constants

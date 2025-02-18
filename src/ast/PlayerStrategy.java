@@ -1,6 +1,7 @@
 package ast;
 
 import ast.strategy.Logic;
+import visitor.PokerVisitor;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ public class PlayerStrategy extends Node{
     }
 
     @Override
-    public <T, U> U accept(Visitor<T, U> v, T param) {
+    public <T, U> U accept(PokerVisitor<T, U> v, T param) {
         return v.visit(this, param);
     }
 }

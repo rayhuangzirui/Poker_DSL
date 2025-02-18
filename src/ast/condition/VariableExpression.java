@@ -1,6 +1,6 @@
 package ast.condition;
 
-import ast.Visitor;
+import visitor.PokerVisitor;
 
 
 /**
@@ -18,7 +18,7 @@ public class VariableExpression extends Expression {
     }
 
     @Override
-    public <T, U> U accept(Visitor<T, U> visitor, T param) {
-        return visitor.visit(this, param);
+    public <T, U> U accept(PokerVisitor<T, U> pokerVisitor, T param) {
+        return pokerVisitor.visit(this, param);
     }
 }

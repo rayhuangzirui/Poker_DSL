@@ -1,6 +1,6 @@
 package ast.strategy;
 
-import ast.Visitor;
+import visitor.Visitor;
 
 import java.util.List;
 

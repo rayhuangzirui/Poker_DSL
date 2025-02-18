@@ -1,6 +1,6 @@
 package ast.condition;
 
-import ast.Visitor;
+import visitor.PokerVisitor;
 
 import libs.Operator;
 
@@ -32,7 +32,7 @@ public class BinaryExpression extends Expression {
     }
 
     @Override
-    public <T, U> U accept(Visitor<T, U> visitor, T param) {
-        return visitor.visit(this, param);
+    public <T, U> U accept(PokerVisitor<T, U> pokerVisitor, T param) {
+        return pokerVisitor.visit(this, param);
     }
 }

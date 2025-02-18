@@ -1,19 +1,17 @@
 package ast;
 
+import visitor.PokerVisitor;
+import java.util.List;
+
 public class Program extends Node {
-    private final PlayerStrategy strategy;
+    private final List<Statement> statements;
 
-    public Program(PlayerStrategy strategy) {
-        this.strategy = strategy;
-    }
-
-    public PlayerStrategy getStrategy() {
-        return strategy;
+    public Program(List<Statement> statements) {
+        this.statements = statements;
     }
 
     @Override
-    public <T, U> U accept(Visitor<T,U> v, T param) {
-        return v.visit(this, param);
+    public <T, U> U accept(PokerVisitor<T, U> v, T t) {
+        return v.visit(this, t);
     }
-
 }

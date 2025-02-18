@@ -2,16 +2,18 @@ package parser;
 
 import ast.*;
 import ast.Node;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
     @Override
     public Program visitProgram(PokerParser.ProgramContext ctx) {
-        Title title = visitTitle(ctx.title());
-        return new Program(title);
+        List<Statement> statements = new ArrayList<>();
+        for (PokerParser.StatementContext s: ctx.statement()) {
+            statements.add(visitStatement(s));
+        }
+
+        return new Program(statements);
     }
 
-    @Override
-    public Title visitTitle(PokerParser.TitleContext ctx) {
-        return new Title(ctx.TEXT().getText());
-    }
 }

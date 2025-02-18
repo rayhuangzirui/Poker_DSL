@@ -1,6 +1,6 @@
 package ast.strategy;
 
-import ast.Visitor;
+import visitor.PokerVisitor;
 import libs.Action;
 
 public class ActionNode extends Logic {
@@ -15,7 +15,7 @@ public class ActionNode extends Logic {
     }
 
     @Override
-    public <T, U> U accept(Visitor<T, U> v, T param) {
+    public <T, U> U accept(PokerVisitor<T, U> v, T param) {
         return v.visit(this, param);
     }
 }

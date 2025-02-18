@@ -2,9 +2,62 @@ parser grammar PokerParser;
 options { tokenVocab=PokerLexer; }
 
 // Grammar
-program : title table* EOF;
-title : TITLE_START TEXT;
-table: TABLE_START boldrow row*;
-boldrow: row;
-row: ROW_START (item (SEP item)*)? ROW_END;
-item: TEXT;
+// Each statement is either ending with a newline or a block statement '{}' with a newline
+// The block statement can contain multiple sub-statements
+program : (statement)* EOF;
+statement: createPlayer | createStrategy |
+            createGame | createHand |
+            report | useStrategy |
+            simulateHands | simulateGames |
+            blockStatement;
+// Create Player
+createPlayer: CREATE_PLAYER playerName STMT_OPEN STMT_NEWLINE* defineAttribute* STMT_CLOSE STMT_NEWLINE*;
+defineAttribute: attribute COLON NUMBER COMMA STMT_NEWLINE*;
+
+// Create Strategy
+createStrategy: CREATE_STRATEGY strategyName blockStatement?;
+blockStatement: STMT_OPEN conditional* STMT_CLOSE;
+conditional: IF OPEN_PAREN condition CLOSE_PAREN actionBlock elseIfStatement* ELSE actionBlock;
+elseIfStatement: ELSE_IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
+actionBlock: OPEN_BRACE action (OR_ action)* CLOSE_BRACE;
+condition: attribute (GT | LT | GTE | LTE | EQ | NEQ) NUMBER;
+attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement
+action: FOLD | BET NUMBER? | CALL (NUMBER | ANY_) | USE strategyName;
+
+// Create Game
+createGame: CREATE_GAME gameName STMT_OPEN gameConfig STMT_CLOSE; // CREATE GAME <game name> {<block>}
+gameConfig: players NEWLINE_IN_EXP balances; // Players: <player>, <player> Balances: <balance>, <balance>
+players: PLAYERS COLON playerName COMMA playerName; // Players: <player>, <player>
+balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
+
+// Create Hand
+createHand: CREATE_HAND handName STMT_OPEN handConfig* STMT_CLOSE;
+handConfig: holeCards | flop | communityCards | turn | river;
+holeCards: HOLE_CARDS COLON OPEN_BRACE hand hand CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
+flop: FLOP COLON OPEN_BRACE cards CLOSE_BRACE; // FLOP: {<cards>}
+communityCards: COMMUNITY_CARDS COLON OPEN_BRACE cards CLOSE_BRACE; // COMMUNITY CARDS: {<cards>}
+turn: TURN COLON OPEN_BRACE card CLOSE_BRACE; // TURN: {<card>}
+river: RIVER COLON OPEN_BRACE card CLOSE_BRACE; // RIVER: {<card>}
+hand: playerName COLON cards; // <hand name>: <cards>
+cards: card (COMMA card)*;
+card: NAME; // AC, AD, 2H, 2S, etc.
+
+// Use Strategy
+useStrategy: USE_STRATEGY OPEN_PAREN playerName COMMA strategyName CLOSE_PAREN; // USE STRATEGY (<player name, strategy name>)
+
+// Simulate Hands
+simulateHands: SIMULATE_HANDS OPEN_PAREN handName COMMA NUMBER CLOSE_PAREN; // SIMULATE HANDS (<hand name, number>)
+
+// Simulate Games
+simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN STMT_OPEN endCondition (COMMA endCondition)? STMT_CLOSE;
+endCondition: maxHands | remainingPlayers;
+maxHands: MAX_HANDS COLON NUMBER; // max hands: <number>
+remainingPlayers: REMAINING_PLAYERS COLON NUMBER; // remaining players: <number>
+
+// Report
+report: REPORT gameName;
+
+playerName: NAME;
+strategyName: NAME;
+gameName: NAME;
+handName: NAME;
