@@ -259,7 +259,7 @@ public class RoundManagerTest {
         GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
 
         gsBuilder.setBalances(new float[]{70, 170});
-        gsBuilder.setPot(30);
+        gsBuilder.setPot(60);
         gsBuilder.setCurrentBet(30);
         gsBuilder.setStreet(Street.FLOP);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
@@ -271,14 +271,13 @@ public class RoundManagerTest {
     void testConstantReraise() {
         p1.pushActions(new Action[]{
                 new Bet(10),
-                new Call(30),
+                new Bet(30),
                 new Bet(50),
                 new Bet(70),
         });
         p2.pushActions(new Action[]{
                 new Bet(20),
                 new Bet(40),
-                new Bet(60),
                 new Bet(60),
                 new Call(80)
         });
