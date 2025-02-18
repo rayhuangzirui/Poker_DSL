@@ -17,7 +17,7 @@ import java.util.Set;
 
 
 public class RoundManagerTest {
-    private void compareGameStates(GameState expected, GameState actual, Set<String> excludedFields) {
+    protected void compareGameStates(GameState expected, GameState actual, Set<String> excludedFields) {
         if (!excludedFields.contains("players")) {
             Assertions.assertArrayEquals(expected.getPlayers(), actual.getPlayers(), "Players are not equal");
         }
@@ -57,23 +57,23 @@ public class RoundManagerTest {
         }
     }
 
-    private void compareGameStates(GameState expected, GameState actual) {
+    protected void compareGameStates(GameState expected, GameState actual) {
         compareGameStates(expected, actual, new HashSet<>());
     }
 
-    private void compareGameStates(GameState expected, GameState actual, String[] excludedFields) {
+    protected void compareGameStates(GameState expected, GameState actual, String[] excludedFields) {
         compareGameStates(expected, actual, new HashSet<>(List.of(excludedFields)));
     }
 
-    private void compareGameStatesNoCards(GameState expected, GameState actual) {
+    protected void compareGameStatesNoCards(GameState expected, GameState actual) {
         Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river"}));
         compareGameStates(expected, actual, excludedFields);
     }
 
-    private PlayerMock p1;
-    private PlayerMock p2;
-    private GameStateBuilder gsBuilder;
-    private IRoundManager rm;
+    protected PlayerMock p1;
+    protected PlayerMock p2;
+    protected GameStateBuilder gsBuilder;
+    protected IRoundManager rm;
 
     @BeforeEach
     public void setUp() {
