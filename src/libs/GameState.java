@@ -110,6 +110,14 @@ public class GameState {
         this.actions = actions;
     }
 
+    public float getCurrentBet() {
+        return currentBet;
+    }
+
+    public void setCurrentBet(float currentBet) {
+        this.currentBet = currentBet;
+    }
+
     @Override
     public GameState clone() {
         GameState gs = new GameState();
@@ -149,6 +157,7 @@ public class GameState {
     Card[] turn;
     Card[] river;
     float pot;
+    float currentBet;
     Street street;
     int playerTurn;
     Action[] actions;

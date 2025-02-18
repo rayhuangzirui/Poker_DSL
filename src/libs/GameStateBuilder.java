@@ -16,6 +16,7 @@ public class GameStateBuilder {
     Card[] turn;
     Card[] river;
     float pot;
+    float currentBet;
     Street street;
     int playerTurn;
     Action[] actions;
@@ -124,6 +125,14 @@ public class GameStateBuilder {
         this.actions = actions;
     }
 
+    public float getCurrentBet() {
+        return currentBet;
+    }
+
+    public void setCurrentBet(float currentBet) {
+        this.currentBet = currentBet;
+    }
+
     public GameState build() throws InvalidGameStateException {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
@@ -140,8 +149,9 @@ public class GameStateBuilder {
         gs.setPlayerTurn(getPlayerTurn());
         gs.setStreet(Objects.requireNonNullElseGet(getStreet(), () -> Street.PRE_FLOP));
         gs.setActions(getActions());
+        gs.setCurrentBet(getCurrentBet());
         if (!GameState.Validate(gs)) {
-            throw new InvalidGameStateException();
+            throw new InvalidGameStateException(gs);
         }
         return gs;
     }
