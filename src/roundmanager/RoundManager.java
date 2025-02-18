@@ -33,13 +33,11 @@ public class RoundManager implements IRoundManager{
             finishRound(gs);
         } else {
             gs.setStreet(gs.getStreet().getNext());
-            gs.setPlayerTurn(0);
         }
         return gs;
     }
 
     private void updateGameState(GameState gs, Action a, int index) throws InvalidActionException {
-        gs.setPlayerTurn(index);
         if (a instanceof Fold) {
             playerFold(gs, a, index);
         } else if (a instanceof Bet) {
@@ -72,6 +70,7 @@ public class RoundManager implements IRoundManager{
         float totalCall = ((Call) a).getAmount();
         if (totalCall < gs.getCurrentBet()) {
             playerFold(gs, a, index);
+            return;
         }
 
         float additionalCall = gs.getCurrentBet() - prevBet;
@@ -116,6 +115,7 @@ public class RoundManager implements IRoundManager{
             System.err.println("Tried to finish round that should not be finished");
         }
         int winnerIndex = determineWinner(gs);
+        gs.setWinnerIndex(winnerIndex);
         gs.getBalances()[winnerIndex] += gs.getPot();
         gs.setStreet(Street.ROUND_OVER);
     }

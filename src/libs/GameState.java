@@ -94,12 +94,12 @@ public class GameState {
         this.street = street;
     }
 
-    public int getPlayerTurn() {
-        return playerTurn;
+    public int getWinnerIndex() {
+        return winnerIndex;
     }
 
-    public void setPlayerTurn(int playerTurn) {
-        this.playerTurn = playerTurn;
+    public void setWinnerIndex(int winnerIndex) {
+        this.winnerIndex = winnerIndex;
     }
 
     public Action[] getActions() {
@@ -147,7 +147,7 @@ public class GameState {
     float pot;
     float currentBet;
     Street street;
-    int playerTurn;
+    int winnerIndex;
     Action[] actions;
 
     public static boolean Validate(GameState gs) {
@@ -183,7 +183,9 @@ public class GameState {
         Set<Card> duplicates = new HashSet<>();
         List<Card> cardsToCheck = new ArrayList<>();
         cardsToCheck.addAll(Arrays.stream(gs.getHoleCards()).toList());
-        cardsToCheck.addAll(Arrays.stream(gs.getFlop()).toList());
+        if (gs.getFlop() != null) {
+            cardsToCheck.addAll(Arrays.stream(gs.getFlop()).toList());
+        }
         cardsToCheck.add(gs.getTurn());
         cardsToCheck.add(gs.getRiver());
         cardsToCheck = cardsToCheck.stream().filter(Objects::nonNull).toList();

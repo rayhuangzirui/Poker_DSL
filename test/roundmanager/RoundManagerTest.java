@@ -41,21 +41,13 @@ public class RoundManagerTest {
             }
         }
         if (!excludedFields.contains("turn")) {
-            Assertions.assertArrayEquals(expected.getTurn(), actual.getTurn(), "Turn card is not equal");
-        } else {
-            if (expected.getTurn() != null && actual.getTurn() != null) {
-                Assertions.assertEquals(expected.getTurn().length, actual.getTurn().length, "Different number of turn cards");
-            }
+            Assertions.assertEquals(expected.getTurn(), actual.getTurn(), "Turn card is not equal");
         }
         if (!excludedFields.contains("river")) {
-            Assertions.assertArrayEquals(expected.getRiver(), actual.getRiver(), "River cards are not equal");
-        } else {
-            if (expected.getRiver() != null && actual.getRiver() != null) {
-                Assertions.assertEquals(expected.getRiver().length, actual.getRiver().length, "Different number of river cards");
-            }
+            Assertions.assertEquals(expected.getRiver(), actual.getRiver(), "River cards are not equal");
         }
-        if (!excludedFields.contains("playerTurn")) {
-            Assertions.assertEquals(expected.getPlayerTurn(), actual.getPlayerTurn(), "Player turn is not equal");
+        if (!excludedFields.contains("winnerIndex")) {
+            Assertions.assertEquals(expected.getWinnerIndex(), actual.getWinnerIndex(), "Winner index is not equal");
         }
         if (!excludedFields.contains("actions")) {
             Assertions.assertArrayEquals(expected.getActions(), actual.getActions(), "Actions are not equal");
@@ -96,11 +88,11 @@ public class RoundManagerTest {
     }
 
     @Test
-    void testFold() {
+    void testFold() throws InvalidGameStateException {
         // Initial game state
         gsBuilder.setPot(10);
         gsBuilder.setBalances(new float[]{100, 200});
-        GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
+        GameState gsInitial = gsBuilder.build();
 
         // Play round
         IRoundManager rm = new RoundManager();
@@ -110,6 +102,7 @@ public class RoundManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         gsBuilder.setFolded(new boolean[]{true, false});
         gsBuilder.setBalances(new float[]{100, 210});
+        gsBuilder.setWinnerIndex(1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
         compareGameStatesNoCards(gsExpected, gsFinal);
@@ -144,7 +137,7 @@ public class RoundManagerTest {
         expectedBalances[nPlayers - 1] = 100 + potSize;
         gsBuilder.setFolded(foldedExpected);
         gsBuilder.setBalances(expectedBalances);
-        gsBuilder.setPlayerTurn(8);
+        gsBuilder.setWinnerIndex(nPlayers - 1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
         compareGameStatesNoCards(gsExpected, gsFinal);
@@ -165,7 +158,7 @@ public class RoundManagerTest {
         gsBuilder.setCurrentBet(30);
         gsBuilder.setBalances(new float[]{100, 200});
         gsBuilder.setFolded(new boolean[]{false, true});
-        gsBuilder.setPlayerTurn(1);
+        gsBuilder.setWinnerIndex(0);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
         compareGameStatesNoCards(gsExpected, gsFinal);
@@ -219,7 +212,7 @@ public class RoundManagerTest {
 
         gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
         gsBuilder.setBalances(new float[]{100, 200, 300});
-        GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
+        GameState gsInitial = gsBuilder.build();
         GameState gsFinal = rm.playRound(gsInitial);
 
         gsBuilder.setBalances(new float[]{100, 170, 270});
@@ -245,6 +238,7 @@ public class RoundManagerTest {
         gsBuilder.setPot(50);
         gsBuilder.setFolded(new boolean[]{true, false});
         gsBuilder.setStreet(Street.ROUND_OVER);
+        gsBuilder.setWinnerIndex(1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
         compareGameStatesNoCards(gsExpected, gsFinal);
