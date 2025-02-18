@@ -1,11 +1,22 @@
 package ast;
 
-import ast.visitor.Visitor;
+import ast.strategy.Logic;
+
+import java.util.List;
 
 public class PlayerStrategy extends Node{
+    private final List<Logic> logics;
+
+    public PlayerStrategy(List<Logic> logics) {
+        this.logics = logics;
+    }
+
+    public List<Logic> getLogic() {
+        return logics;
+    }
 
     @Override
-    public <T, U> U accept(Visitor<T, U> v, T param) {
+    public <T, U> U accept(StrategyVisitor<T, U> v, T param) {
         return v.visit(this, param);
     }
 }

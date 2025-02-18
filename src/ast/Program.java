@@ -1,7 +1,5 @@
 package ast;
 
-import ast.visitor.Visitor;
-
 public class Program extends Node {
     private final PlayerStrategy strategy;
 
@@ -14,7 +12,7 @@ public class Program extends Node {
     }
 
     @Override
-    public <T, U> U accept(Visitor<T,U> v, T param) {
+    public <T, U> U accept(StrategyVisitor<T,U> v, T param) {
         return v.visit(this, param);
     }
 
