@@ -4,6 +4,7 @@ import libs.Action;
 import libs.Fold;
 import libs.GameState;
 import player.IPlayer;
+import strategy.IStrategy;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -15,6 +16,16 @@ public class PlayerMock implements IPlayer {
 
     public PlayerMock() {
         this.actions = new LinkedList<>();
+    }
+
+    @Override
+    public void assignStrategy(IStrategy strategy) {
+        // do nothing
+    }
+
+    @Override
+    public void addAttribute(String key, Object value) {
+        // do nothing
     }
 
     @Override
