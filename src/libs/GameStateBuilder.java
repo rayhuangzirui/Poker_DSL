@@ -13,8 +13,8 @@ public class GameStateBuilder {
     float SB;
     float BB;
     Card[] flop;
-    Card[] turn;
-    Card[] river;
+    Card turn;
+    Card river;
     float pot;
     float currentBet;
     Street street;
@@ -77,19 +77,19 @@ public class GameStateBuilder {
         this.flop = flop;
     }
 
-    public Card[] getTurn() {
+    public Card getTurn() {
         return turn;
     }
 
-    public void setTurn(Card[] turn) {
+    public void setTurn(Card turn) {
         this.turn = turn;
     }
 
-    public Card[] getRiver() {
+    public Card getRiver() {
         return river;
     }
 
-    public void setRiver(Card[] river) {
+    public void setRiver(Card river) {
         this.river = river;
     }
 
