@@ -1,10 +1,11 @@
 package player;
 
+import ast.CreatePlayer.CreatePlayer;
 import libs.Action;
 import libs.GameState;
 
 public class Player implements IPlayer {
-    Player(ast.PlayerStrategy playerStrategy) {
+    Player(CreatePlayer p) {
         // TODO
     }
 

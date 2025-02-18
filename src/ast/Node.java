@@ -1,8 +1,6 @@
 package ast;
-
-
-import java.io.*;
+import visitor.PokerVisitor;
 
 public abstract class Node {
-    abstract public void evaluate(PrintWriter writer);
+    abstract public <T, U> U accept(PokerVisitor<T,U> v, T param);
 }
