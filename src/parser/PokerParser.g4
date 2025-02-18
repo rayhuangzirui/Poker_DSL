@@ -16,9 +16,10 @@ defineAttribute: attribute COLON NUMBER COMMA STMT_NEWLINE*;
 
 // Create Strategy
 createStrategy: CREATE_STRATEGY strategyName blockStatement?;
-blockStatement: STMT_OPEN conditional* STMT_CLOSE;
-conditional: IF OPEN_PAREN condition CLOSE_PAREN actionBlock elseIfStatement* ELSE actionBlock;
-elseIfStatement: ELSE_IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
+blockStatement: STMT_OPEN ifConditional elseIfConditional* elseStatement STMT_CLOSE;
+ifConditional: IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
+elseIfConditional: ELSE_IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
+elseStatement: ELSE actionBlock;
 actionBlock: OPEN_BRACE action (OR_ action)* CLOSE_BRACE;
 condition: attribute (GT | LT | GTE | LTE | EQ | NEQ) NUMBER;
 attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement

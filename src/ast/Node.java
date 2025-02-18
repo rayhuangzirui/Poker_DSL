@@ -1,6 +1,4 @@
 package ast;
-
-
 import visitor.PokerVisitor;
 
 public abstract class Node {
