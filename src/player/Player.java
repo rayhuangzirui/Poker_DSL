@@ -5,12 +5,20 @@ import libs.GameState;
 import libs.exceptions.NoStrategyException;
 import strategy.IStrategy;
 
+import java.util.HashMap;
+
 public class Player implements IPlayer {
     IStrategy strategy = null;
+    HashMap<String, Object> attributes = new HashMap<>();
 
     @Override
     public void assignStrategy(IStrategy strategy) {
         this.strategy = strategy;
+    }
+
+    @Override
+    public void addAttribute(String key, Object value) {
+        attributes.put(key, value);
     }
 
     @Override
@@ -20,6 +28,5 @@ public class Player implements IPlayer {
         }
 
         return strategy.decideAction(gameState);
-
     }
 }
