@@ -21,9 +21,10 @@ ifConditional: IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actio
 elseIfConditional: ELSE_IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
 elseStatement: ELSE actionBlock;
 actionBlock: OPEN_BRACE action (OR_ action)* CLOSE_BRACE;
-condition: attribute (GT | LT | GTE | LTE | EQ | NEQ) NUMBER;
+condition: attribute operator NUMBER;
 attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement
-action: FOLD | BET NUMBER? | CALL (NUMBER | ANY_) | USE strategyName;
+action: FOLD | BET NUMBER | CALL (NUMBER | ANY_) | USE strategyName;
+operator: GT | LT | GTE | LTE | EQ | NEQ;
 
 // Create Game
 createGame: CREATE_GAME gameName STMT_OPEN gameConfig STMT_CLOSE; // CREATE GAME <game name> {<block>}
