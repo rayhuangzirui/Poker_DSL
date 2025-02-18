@@ -9,6 +9,10 @@ public class Call extends Action {
         this.amount = amount;
     }
 
+    public float getAmount() {
+        return amount;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
