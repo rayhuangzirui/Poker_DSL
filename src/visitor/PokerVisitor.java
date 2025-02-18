@@ -1,20 +1,20 @@
 package visitor;
 
 import ast.*;
-import ast.CreateGame.CreateGame;
-import ast.CreateHand.*;
-import ast.CreateHand.handConfig.*;
-import ast.CreatePlayer.Attribute;
-import ast.CreatePlayer.CreatePlayer;
-import ast.CreateStrategy.*;
-import ast.CreateStrategy.action.Action;
-import ast.CreateStrategy.action.CompositeAction;
-import ast.CreateStrategy.condition.*;
-import ast.Report.Report;
-import ast.SimulateGames.EndCondition;
-import ast.SimulateGames.SimulateGames;
-import ast.SimulateHand.SimulateHands;
-import ast.UseStrategy.UseStrategy;
+import ast.createGame.CreateGame;
+import ast.createHand.*;
+import ast.createHand.handConfig.*;
+import ast.createPlayer.Attribute;
+import ast.createPlayer.CreatePlayer;
+import ast.createStrategy.*;
+import ast.createStrategy.action.Action;
+import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.condition.*;
+import ast.report.Report;
+import ast.simulateGames.EndCondition;
+import ast.simulateGames.SimulateGames;
+import ast.simulateHand.SimulateHands;
+import ast.useStrategy.UseStrategy;
 
 public interface PokerVisitor<T,U> {
     U visit(Program p, T param);
