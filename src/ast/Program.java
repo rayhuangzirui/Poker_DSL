@@ -1,37 +1,17 @@
 package ast;
 
-import java.io.PrintWriter;
-
+import visitor.PokerVisitor;
+import java.util.List;
 
 public class Program extends Node {
-    private final Title title;
-    String start = """
-            <html>
-            <head>
-            <style>
-            td{font-size:44px;font-family:sans-serif}
-            h1{font-size:64px;font-family:sans-serif}
-            </style>
-            </head>
-            <body>
-            """;
-    String end = """
-            </body>
-            </html>
-            """;
+    private final List<Statement> statements;
 
-    public Program(Title title) {
-        this.title = title;
-    }
-
-    public Title getTitle() {
-        return title;
+    public Program(List<Statement> statements) {
+        this.statements = statements;
     }
 
     @Override
-    public void evaluate(PrintWriter writer) {
-        writer.println(start);
-        title.evaluate(writer);
-        writer.println(end);
+    public <T, U> U accept(PokerVisitor<T, U> v, T t) {
+        return v.visit(this, t);
     }
 }

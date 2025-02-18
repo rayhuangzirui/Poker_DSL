@@ -1,41 +1,142 @@
 package roundmanager;
 
-import libs.Action;
-import libs.Fold;
-import libs.GameState;
-import libs.Street;
+import libs.*;
+import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
-import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class RoundManager implements IRoundManager{
+    int lastActionIndex;
+    Map<Integer, Float>  betAmounts = new HashMap<>();
+
     @Override
-    public GameState playRound(GameState gs) throws InvalidGameStateException {
+    public GameState playRound(GameState gs) throws InvalidGameStateException, InvalidActionException {
         if (!GameState.Validate(gs)) {
-            throw new InvalidGameStateException();
+            throw new InvalidGameStateException(gs);
         }
-        for (int i = 0; i < gs.getPlayers().length; i++) {
+        this.lastActionIndex = getFirstActionIndex(gs);
+        betAmounts.clear();
+        int i = 0;
+        do {
+            if (gs.getFolded()[i]) {
+                continue;
+            }
             IPlayer player = gs.getPlayers()[i];
             Action a = player.decideAction(gs);
             updateGameState(gs, a, i);
+            i = (i + 1) % gs.getPlayers().length;
+        } while (!shouldRoundEnd(gs) && i != lastActionIndex);
+        if (shouldRoundEnd(gs)) {
+            finishRound(gs);
+        } else {
+            gs.setStreet(gs.getStreet().getNext());
         }
-        gs.setStreet(isAllFolded(gs) ? Street.ROUND_OVER : gs.getStreet().getNext());
         return gs;
     }
 
-    private void updateGameState(GameState gs, Action a, int index) {
+    private void updateGameState(GameState gs, Action a, int index) throws InvalidActionException {
         if (a instanceof Fold) {
-            gs.getFolded()[index] = true;
+            playerFold(gs, a, index);
+        } else if (a instanceof Bet) {
+            playerBet(gs, a, index);
+        } else if (a instanceof Call) {
+            playerCall(gs, a, index);
         }
     }
 
-    private boolean isAllFolded(GameState gs) {
+    private void playerBet(GameState gs, Action a, int index) throws InvalidActionException {
+        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float totalBet = ((Bet) a).getAmount();
+        float additionalBet = totalBet - prevBet;
+        if (additionalBet <= 0 || totalBet < gs.getCurrentBet()) {
+            throw new InvalidActionException(gs, a, "New bet sizing is too small");
+        }
+        if (gs.getBalances()[index] < additionalBet) {
+            throw new InvalidActionException(gs, a, "Bet amount is greater than player balance");
+        }
+
+        gs.getBalances()[index] -= additionalBet;
+        gs.setPot(gs.getPot() + additionalBet);
+        gs.setCurrentBet(totalBet);
+        betAmounts.put(index, totalBet);
+        this.lastActionIndex = index;
+    }
+
+    private void playerCall(GameState gs, Action a, int index) throws InvalidActionException {
+        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float totalCall = ((Call) a).getAmount();
+        if (totalCall < gs.getCurrentBet()) {
+            playerFold(gs, a, index);
+            return;
+        }
+
+        float additionalCall = gs.getCurrentBet() - prevBet;
+        if (gs.getBalances()[index] < additionalCall) {
+            throw new InvalidActionException(gs, a, "Player balance is less than call amount");
+        }
+        gs.getBalances()[index] -= additionalCall;
+        this.betAmounts.put(index, prevBet + additionalCall);
+        gs.setPot(gs.getPot() + additionalCall);
+    }
+
+    private void playerFold(GameState gs, Action a, int index) throws InvalidActionException {
+        gs.getFolded()[index] = true;
+    }
+
+    private int getFoldCount(GameState gs) {
+        int foldCount = 0;
         for (boolean folded: gs.getFolded()) {
-            if (!folded) {
-                return false;
+            if (folded) {
+                foldCount++;
             }
         }
-        return true;
+        return foldCount;
+    }
+
+    private int getFirstActionIndex(GameState gs) throws InvalidGameStateException {
+        for (int i = 0; i < gs.getPlayers().length; i++) {
+            if (!gs.getFolded()[i]) {
+                return i;
+            }
+        }
+        throw new InvalidGameStateException(gs, "All players are folded");
+    }
+
+    private boolean shouldRoundEnd(GameState gs) {
+        int foldCount = getFoldCount(gs);
+        if (foldCount >= (gs.getPlayers().length - 1)) {
+            return true;
+        }
+        if (gs.getStreet() == Street.SHOWDOWN) {
+            return true;
+        }
+        return false;
+    }
+
+    private void finishRound(GameState gs) {
+        if (!shouldRoundEnd(gs)) {
+            System.err.println("Tried to finish round that should not be finished");
+        }
+        int winnerIndex = determineWinner(gs);
+        gs.setWinnerIndex(winnerIndex);
+        gs.getBalances()[winnerIndex] += gs.getPot();
+        gs.setStreet(Street.ROUND_OVER);
+    }
+
+    private int determineWinner(GameState gs) {
+        // Case where everyone folded but one
+        if (getFoldCount(gs) >= gs.getPlayers().length - 1) {
+            boolean[] folded = gs.getFolded();
+            for (int i = 0; i < gs.getPlayers().length; i++) {
+                if (!folded[i]) {
+                    return i;
+                }
+            }
+        }
+        // Case where showdown
+        return 1;
     }
 }

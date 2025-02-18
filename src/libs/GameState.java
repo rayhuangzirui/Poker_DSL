@@ -2,8 +2,8 @@ package libs;
 
 import player.IPlayer;
 
-import java.util.Arrays;
-import java.util.Objects;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class GameState {
     public IPlayer[] getPlayers() {
@@ -62,19 +62,19 @@ public class GameState {
         this.flop = flop;
     }
 
-    public Card[] getTurn() {
+    public Card getTurn() {
         return turn;
     }
 
-    public void setTurn(Card[] turn) {
+    public void setTurn(Card turn) {
         this.turn = turn;
     }
 
-    public Card[] getRiver() {
+    public Card getRiver() {
         return river;
     }
 
-    public void setRiver(Card[] river) {
+    public void setRiver(Card river) {
         this.river = river;
     }
 
@@ -94,12 +94,12 @@ public class GameState {
         this.street = street;
     }
 
-    public int getPlayerTurn() {
-        return playerTurn;
+    public int getWinnerIndex() {
+        return winnerIndex;
     }
 
-    public void setPlayerTurn(int playerTurn) {
-        this.playerTurn = playerTurn;
+    public void setWinnerIndex(int winnerIndex) {
+        this.winnerIndex = winnerIndex;
     }
 
     public Action[] getActions() {
@@ -108,6 +108,14 @@ public class GameState {
 
     public void setActions(Action[] actions) {
         this.actions = actions;
+    }
+
+    public float getCurrentBet() {
+        return currentBet;
+    }
+
+    public void setCurrentBet(float currentBet) {
+        this.currentBet = currentBet;
     }
 
     @Override
@@ -127,18 +135,6 @@ public class GameState {
         return gs;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        GameState gameState = (GameState) o;
-        return Float.compare(SB, gameState.SB) == 0 && Float.compare(BB, gameState.BB) == 0 && Float.compare(pot, gameState.pot) == 0 && playerTurn == gameState.playerTurn && Objects.deepEquals(players, gameState.players) && Objects.deepEquals(folded, gameState.folded) && Objects.deepEquals(balances, gameState.balances) && Objects.deepEquals(holeCards, gameState.holeCards) && Objects.deepEquals(flop, gameState.flop) && Objects.deepEquals(turn, gameState.turn) && Objects.deepEquals(river, gameState.river) && street == gameState.street && Objects.deepEquals(actions, gameState.actions);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(Arrays.hashCode(players), Arrays.hashCode(folded), Arrays.hashCode(balances), Arrays.hashCode(holeCards), SB, BB, Arrays.hashCode(flop), Arrays.hashCode(turn), Arrays.hashCode(river), pot, street, playerTurn, Arrays.hashCode(actions));
-    }
-
     IPlayer[] players;
     boolean[] folded;
     float[] balances;
@@ -146,11 +142,12 @@ public class GameState {
     float SB;
     float BB;
     Card[] flop;
-    Card[] turn;
-    Card[] river;
+    Card turn;
+    Card river;
     float pot;
+    float currentBet;
     Street street;
-    int playerTurn;
+    int winnerIndex;
     Action[] actions;
 
     public static boolean Validate(GameState gs) {
@@ -174,11 +171,31 @@ public class GameState {
                     gs.getFolded().length +
                     ") \n");
         };
+        checkDuplicateCards(gs,  errors);
         if (errors.toString().isEmpty()) {
             return true;
         }
-        System.out.println("Error with validating game state: \n" + errors);
+        System.err.println("Error with validating game state: \n" + errors);
         return false;
+    }
+
+    private static void checkDuplicateCards(GameState gs, StringBuilder errors) {
+        Set<Card> duplicates = new HashSet<>();
+        List<Card> cardsToCheck = new ArrayList<>();
+        cardsToCheck.addAll(Arrays.stream(gs.getHoleCards()).toList());
+        if (gs.getFlop() != null) {
+            cardsToCheck.addAll(Arrays.stream(gs.getFlop()).toList());
+        }
+        cardsToCheck.add(gs.getTurn());
+        cardsToCheck.add(gs.getRiver());
+        cardsToCheck = cardsToCheck.stream().filter(Objects::nonNull).toList();
+
+        for (Card card : cardsToCheck) {
+            if (duplicates.contains(card)) {
+                errors.append("Duplicate card in gamestate: " + card.toString() + "\n");
+            }
+            duplicates.add(card);
+        }
     }
 }
 
