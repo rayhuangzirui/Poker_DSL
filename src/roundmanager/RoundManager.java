@@ -107,7 +107,13 @@ public class RoundManager implements IRoundManager{
 
     private boolean shouldRoundEnd(GameState gs) {
         int foldCount = getFoldCount(gs);
-        return foldCount >= (gs.getPlayers().length - 1);
+        if (foldCount >= (gs.getPlayers().length - 1)) {
+            return true;
+        }
+        if (gs.getStreet() == Street.SHOWDOWN) {
+            return true;
+        }
+        return false;
     }
 
     private void finishRound(GameState gs) {
@@ -131,6 +137,6 @@ public class RoundManager implements IRoundManager{
             }
         }
         // Case where showdown
-        return 0;
+        return 1;
     }
 }
