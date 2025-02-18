@@ -1,6 +1,6 @@
 package ast.strategy;
 
-import ast.StrategyVisitor;
+import ast.Visitor;
 import ast.condition.Expression;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public class ElseIf extends Logic {
     }
 
     @Override
-    public <T, U> U accept(StrategyVisitor<T, U> v, T param) {
+    public <T, U> U accept(Visitor<T, U> v, T param) {
         return v.visit(this, param);
     }
 }

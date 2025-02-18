@@ -1,0 +1,5 @@
+package libs;
+
+public enum Operator {
+    AND, OR, EQUAL, NOT_EQUAL, GREATER, LESS, GREATER_EQUAL, LESS_EQUAL, ADD, SUBTRACT, MULTIPLY, DIVIDE
+}

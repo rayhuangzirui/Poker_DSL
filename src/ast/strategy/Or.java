@@ -1,6 +1,6 @@
 package ast.strategy;
 
-import ast.StrategyVisitor;
+import ast.Visitor;
 
 public class Or extends Logic{
     private final Logic left;
@@ -20,7 +20,7 @@ public class Or extends Logic{
     }
 
     @Override
-    public <T, U> U accept(StrategyVisitor<T, U> v, T param) {
+    public <T, U> U accept(Visitor<T, U> v, T param) {
         return v.visit(this, param);
     }
 }
