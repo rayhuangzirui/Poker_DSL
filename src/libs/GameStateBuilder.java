@@ -18,7 +18,7 @@ public class GameStateBuilder {
     float pot;
     float currentBet;
     Street street;
-    int playerTurn;
+    int winnerIndex;
     Action[] actions;
 
     public IPlayer[] getPlayers() {
@@ -109,12 +109,12 @@ public class GameStateBuilder {
         this.street = street;
     }
 
-    public int getPlayerTurn() {
-        return playerTurn;
+    public int getWinnerIndex() {
+        return winnerIndex;
     }
 
-    public void setPlayerTurn(int playerTurn) {
-        this.playerTurn = playerTurn;
+    public void setWinnerIndex(int winnerIndex) {
+        this.winnerIndex = winnerIndex;
     }
 
     public Action[] getActions() {
@@ -146,7 +146,7 @@ public class GameStateBuilder {
         gs.setTurn(getTurn());
         gs.setRiver(getRiver());
         gs.setPot(getPot());
-        gs.setPlayerTurn(getPlayerTurn());
+        gs.setWinnerIndex(getWinnerIndex());
         gs.setStreet(Objects.requireNonNullElseGet(getStreet(), () -> Street.PRE_FLOP));
         gs.setActions(getActions());
         gs.setCurrentBet(getCurrentBet());
