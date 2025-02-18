@@ -5,8 +5,12 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class RoundManager implements IRoundManager{
     int lastActionIndex;
+    Map<Integer, Float>  betAmounts = new HashMap<>();
 
     @Override
     public GameState playRound(GameState gs) throws InvalidGameStateException, InvalidActionException {
@@ -14,6 +18,7 @@ public class RoundManager implements IRoundManager{
             throw new InvalidGameStateException(gs);
         }
         this.lastActionIndex = getFirstActionIndex(gs);
+        betAmounts.clear();
         int i = 0;
         do {
             if (gs.getFolded()[i]) {
@@ -36,27 +41,50 @@ public class RoundManager implements IRoundManager{
     private void updateGameState(GameState gs, Action a, int index) throws InvalidActionException {
         gs.setPlayerTurn(index);
         if (a instanceof Fold) {
-            gs.getFolded()[index] = true;
+            playerFold(gs, a, index);
         } else if (a instanceof Bet) {
-            float amount = ((Bet) a).getAmount();
-            if (amount > gs.getBalances()[index]) {
-                throw new InvalidActionException(gs, a, "Bet amount is greater than player balance");
-            }
-            gs.getBalances()[index] -= amount;
-            gs.setPot(gs.getPot() + amount);
-            gs.setCurrentBet(amount);
-            this.lastActionIndex = index;
+            playerBet(gs, a, index);
         } else if (a instanceof Call) {
-            float callAmount = ((Call) a).getAmount();
-            if (callAmount < gs.getCurrentBet()) {
-                gs.getFolded()[index] = true;
-            } else if (gs.getBalances()[index] < gs.getCurrentBet()) {
-                throw new InvalidActionException(gs, a, "Call amount is greater than player balance");
-            } else {
-                gs.getBalances()[index] -= gs.getCurrentBet();
-                gs.setPot(gs.getPot() + gs.getCurrentBet());
-            }
+            playerCall(gs, a, index);
         }
+    }
+
+    private void playerBet(GameState gs, Action a, int index) throws InvalidActionException {
+        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float totalBet = ((Bet) a).getAmount();
+        float additionalBet = totalBet - prevBet;
+        if (additionalBet <= 0 || totalBet < gs.getCurrentBet()) {
+            throw new InvalidActionException(gs, a, "New bet sizing is too small");
+        }
+        if (gs.getBalances()[index] < additionalBet) {
+            throw new InvalidActionException(gs, a, "Bet amount is greater than player balance");
+        }
+
+        gs.getBalances()[index] -= additionalBet;
+        gs.setPot(gs.getPot() + additionalBet);
+        gs.setCurrentBet(totalBet);
+        betAmounts.put(index, totalBet);
+        this.lastActionIndex = index;
+    }
+
+    private void playerCall(GameState gs, Action a, int index) throws InvalidActionException {
+        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float totalCall = ((Call) a).getAmount();
+        if (totalCall < gs.getCurrentBet()) {
+            playerFold(gs, a, index);
+        }
+
+        float additionalCall = gs.getCurrentBet() - prevBet;
+        if (gs.getBalances()[index] < additionalCall) {
+            throw new InvalidActionException(gs, a, "Player balance is less than call amount");
+        }
+        gs.getBalances()[index] -= additionalCall;
+        this.betAmounts.put(index, prevBet + additionalCall);
+        gs.setPot(gs.getPot() + additionalCall);
+    }
+
+    private void playerFold(GameState gs, Action a, int index) throws InvalidActionException {
+        gs.getFolded()[index] = true;
     }
 
     private int getFoldCount(GameState gs) {
