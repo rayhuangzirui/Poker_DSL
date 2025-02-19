@@ -15,6 +15,12 @@ public class CreateHand extends Node {
         this.handConfigs = handConfigs;
     }
 
+    // No handConfigs
+    public CreateHand(String handName) {
+        this.handName = handName;
+        this.handConfigs = null;
+    }
+
     public String getHandName() {
         return handName;
     }
