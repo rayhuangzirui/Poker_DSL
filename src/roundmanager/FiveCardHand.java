@@ -308,6 +308,73 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         if (this.handRank.ordinal() != o.handRank.ordinal()) {
             return this.handRank.ordinal() - o.handRank.ordinal();
         }
+        switch (this.getHandRank()) {
+            case PAIR: {
+                return compareMultiMatch(this.getCards(), o.getCards(), new int[]{2});
+            }
+            case TWO_PAIR: {
+                return compareMultiMatch(this.getCards(), o.getCards(), new int[]{2, 2});
+            }
+            case TRIPS: {
+                return compareMultiMatch(this.getCards(), o.getCards(), new int[]{3});
+            }
+            case FULL_HOUSE: {
+                return compareMultiMatch(this.getCards(), o.getCards(), new int[]{3, 2});
+            }
+            case QUADS: {
+                return compareMultiMatch(this.getCards(), o.getCards(), new int[]{4});
+            }
+            case STRAIGHT, STRAIGHT_FLUSH, ROYAL_FLUSH: {
+                return compareStraights(this.getCards(), o.getCards());
+            }
+            default: {
+                // High card, flush
+                return compareHighCards(this.getCards(), o.getCards());
+            }
+        }
+    }
+
+    private int compareHighCards(Card[] c1, Card[] c2) {
+        Arrays.sort(c1);
+        Arrays.sort(c2);
+        for (int i  = c1.length - 1; i >= 0; i--) {
+            int comparison = c1[i].getRank().compareTo(c2[i].getRank());
+            if (comparison != 0) {
+                return comparison;
+            }
+        }
         return 0;
+    }
+
+    private int compareMultiMatch(Card[] c1, Card[] c2, int[] matchSizes) {
+        TreeMap<Rank, List<Card>> rankMap1 = CreateRankMap(c1);
+        TreeMap<Rank, List<Card>> rankMap2 = CreateRankMap(c2);
+        for (int n : matchSizes) {
+            List<Card> highMatch1 = CreateHighestMatch(rankMap1, n);
+            List<Card> highMatch2 = CreateHighestMatch(rankMap2, n);
+            int comparison = highMatch1.getFirst().getRank().compareTo(highMatch2.getFirst().getRank());
+            if (comparison != 0) {
+                return comparison;
+            }
+        }
+        return compareHighCards(c1, c2);
+    }
+
+    private int compareStraights(Card[] c1, Card[] c2) {
+        TreeMap<Rank, List<Card>> rankMap1 = CreateRankMap(c1);
+        TreeMap<Rank, List<Card>> rankMap2 = CreateRankMap(c2);
+
+        boolean lowStraight1 = rankMap1.containsKey(Rank.ACE) && rankMap1.containsKey(Rank.TWO);
+        boolean lowStraight2 = rankMap2.containsKey(Rank.ACE) && rankMap2.containsKey(Rank.TWO);
+
+        // Handle special cases where ace is low card
+        if (lowStraight1 && lowStraight2) {
+            return 0;
+        } else if (lowStraight1 && !lowStraight2) {
+            return -1;
+        } else if (!lowStraight1 && lowStraight2) {
+            return 1;
+        }
+        return compareHighCards(c1, c2);
     }
 }
