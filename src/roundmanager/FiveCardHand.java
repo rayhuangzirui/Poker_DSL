@@ -299,6 +299,9 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         Card[] combinedArray = new Card[c1.length + c2.length];
         System.arraycopy(c1, 0, combinedArray, 0, c1.length);
         System.arraycopy(c2, 0, combinedArray, c1.length, c2.length);
+        combinedArray = Arrays.stream(combinedArray)
+                .filter(Objects::nonNull) // Remove nulls
+                .toArray(Card[]::new);
         Arrays.sort(combinedArray);
         return combinedArray;
     }

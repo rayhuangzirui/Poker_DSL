@@ -18,6 +18,7 @@ public class RoundManager implements IRoundManager{
         if (!GameState.Validate(gs)) {
             throw new InvalidGameStateException(gs);
         }
+        dealHoleCards(gs);
         this.lastActionIndex = getFirstActionIndex(gs);
         betAmounts.clear();
         int i = 0;
@@ -45,6 +46,16 @@ public class RoundManager implements IRoundManager{
             playerBet(gs, a, index);
         } else if (a instanceof Call) {
             playerCall(gs, a, index);
+        }
+    }
+
+    private void dealHoleCards(GameState gs) {
+        Card[] holeCards = gs.getHoleCards();
+        for (int i = 0; i < holeCards.length; i++) {
+            if (holeCards[i] != null) {
+                continue;
+            }
+            holeCards[i] = gs.getDeck().deal();
         }
     }
 
@@ -118,8 +129,36 @@ public class RoundManager implements IRoundManager{
     }
 
     private void moveToNextRound(GameState gs) {
-        gs.setStreet(gs.getStreet().getNext());
-        // TODO need to deal random cards to flop, river, and turn
+        Street nextStreet = gs.getStreet().getNext();
+        gs.setStreet(nextStreet);
+        Deck deck = gs.getDeck();
+        switch(nextStreet) {
+            case FLOP: {
+                Card[] flop = gs.getFlop() != null ? gs.getFlop() : new Card[3];
+                for (int i = 0; i < flop.length; i++) {
+                    if (flop[i] != null) {
+                        continue;
+                    }
+                    flop[i] = gs.getDeck().deal();
+                }
+                gs.setFlop(flop);
+            }
+            case TURN: {
+                if (gs.getTurn() == null) {
+                    gs.setTurn(deck.deal());
+                }
+                break;
+            }
+            case RIVER: {
+                if (gs.getRiver() == null) {
+                    gs.setRiver(deck.deal());
+                }
+                break;
+            }
+            default: {
+                break;
+            }
+        }
     }
 
     private void finishRound(GameState gs) {
@@ -144,7 +183,8 @@ public class RoundManager implements IRoundManager{
         }
         // Case where showdown
         FiveCardHand[] hands = new FiveCardHand[gs.getPlayers().length];
-        Card[] communityCards = Arrays.copyOf(gs.getFlop(), 5);
+        Card[] communityCards = new Card[5];
+        System.arraycopy(gs.getFlop(), 0, communityCards, 0, 3);
         communityCards[3] = gs.getTurn();
         communityCards[4] = gs.getRiver();
 

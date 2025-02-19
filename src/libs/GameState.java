@@ -118,6 +118,14 @@ public class GameState {
         this.currentBet = currentBet;
     }
 
+    public Deck getDeck() {
+        return deck;
+    }
+
+    public void setDeck(Deck deck) {
+        this.deck = deck;
+    }
+
     @Override
     public GameState clone() {
         GameState gs = new GameState();
@@ -149,6 +157,7 @@ public class GameState {
     Street street;
     int winnerIndex;
     Action[] actions;
+    Deck deck;
 
     public static boolean Validate(GameState gs) {
         StringBuilder errors = new StringBuilder();
@@ -188,6 +197,7 @@ public class GameState {
         }
         cardsToCheck.add(gs.getTurn());
         cardsToCheck.add(gs.getRiver());
+        cardsToCheck.addAll(gs.deck.getCards());
         cardsToCheck = cardsToCheck.stream().filter(Objects::nonNull).toList();
 
         for (Card card : cardsToCheck) {
