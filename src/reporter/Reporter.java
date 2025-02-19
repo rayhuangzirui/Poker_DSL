@@ -4,8 +4,8 @@ import libs.GameState;
 
 public class Reporter implements IReporter {
     @Override
-    public String reportSimulateHand(GameState[] simulatedResults) {
-        if (simulatedResults == null || simulatedResults.length == 0) {
+    public String reportSimulateHand(GameState initialGameState, GameState[] simulatedGameStates) {
+        if (simulatedGameStates == null || simulatedGameStates.length == 0) {
             return "No simulated hand results to report";
         }
 
@@ -13,8 +13,8 @@ public class Reporter implements IReporter {
     }
 
     @Override
-    public String reportSimulateGame(GameState[] simulatedGames) {
-        if (simulatedGames == null || simulatedGames.length == 0) {
+    public String reportSimulateGame(GameState initialGameState, GameState[] simulatedGameStates) {
+        if (simulatedGameStates == null || simulatedGameStates.length == 0) {
             return "No simulated game results to report";
         }
 
@@ -72,10 +72,10 @@ public class Reporter implements IReporter {
      *
      * @return average gains for each player as an array
      */
-    private float[] computeAvgGains(GameState[] gs) {
-        if (gs == null || gs.length == 0) { return null; }
+    private float[] computeAvgGains(GameState initialGameState, GameState[] simulatedGameStates) {
+        if (simulatedGameStates == null || simulatedGameStates.length == 0) { return null; }
 
-        int numPlayers = gs[0].getPlayers().length;
+        int numPlayers = simulatedGameStates[0].getPlayers().length;
         float[] rv = new float[numPlayers];
 
         // explicitly set elements to 0.0
@@ -84,16 +84,16 @@ public class Reporter implements IReporter {
         }
 
         // iterate through each result
-        for (int i = 0; i < gs.length; i++) {
+        for (int i = 0; i < simulatedGameStates.length; i++) {
             for (int j = 0; j < numPlayers; j++) {
                 // iterate through each player
-                float gain = gs[i].getBalances()[j] - gs[i].getInitialBalances()[j];
+                float gain = simulatedGameStates[i].getBalances()[j] - initialGameState.getBalances()[j];
                 rv[j] += gain;
             }
         }
 
         // compute average gain by dividing #games
-        int numGames = gs.length;
+        int numGames = simulatedGameStates.length;
         for (int i = 0; i < rv.length; i++) {
             rv[i] /= numGames;
         }
