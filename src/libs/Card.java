@@ -3,7 +3,7 @@ package libs;
 import java.util.Arrays;
 import java.util.Objects;
 
-public class Card {
+public class Card implements Comparable<Card> {
     private final Rank rank;
     private final Suit suit;
 
@@ -50,5 +50,13 @@ public class Card {
     @Override
     public String toString() {
         return rank.toString() + suit.toString();
+    }
+
+    @Override
+    public int compareTo(Card o) {
+        if (rank.ordinal() == o.rank.ordinal()) {
+            return suit.ordinal() - o.suit.ordinal();
+        }
+        return Integer.compare(rank.ordinal(), o.rank.ordinal());
     }
 }

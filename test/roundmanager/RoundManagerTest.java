@@ -327,20 +327,105 @@ public class RoundManagerTest {
     }
 
     @Test
-    void testStreets() {
+    void testStreets() throws InvalidGameStateException, InvalidActionException {
         p1.setAction(new Call(10));
         p2.setAction(new Call(10));
 
+        GameState gs = gsBuilder.build();
         for (Street street : Street.values()) {
             if (street == Street.ROUND_OVER) {
                 continue;
             }
-            GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
-            GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
+            gs = rm.playRound(gs);
 
             gsBuilder.setStreet(street.getNext());
-            GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
-            compareGameStates(gsExpected, gsFinal, new String[]{"flop", "turn", "river", "holeCards", "winnerIndex"});
+            GameState gsExpected = gsBuilder.build();
+            compareGameStates(gsExpected, gs, new String[]{"flop", "turn", "river", "holeCards", "winnerIndex"});
         }
+    }
+
+    @Test
+    void testDealCommunityAllRandom() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Call(10));
+        p2.setAction(new Call(10));
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Card[] flop = gsFinal.getFlop();
+        Assertions.assertEquals(3, flop.length);
+        for (Card c : flop ) {
+            Assertions.assertNotNull(c);
+        }
+    }
+
+    @Test
+    void testDealCommunityPartialRandom() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Call(10));
+        p2.setAction(new Call(10));
+        Card myCard = new Card("AH");
+        gsBuilder.setFlop(new Card[]{
+                null,
+                null,
+                myCard
+        });
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Card[] flop = gsFinal.getFlop();
+        Assertions.assertEquals(3, flop.length);
+        for (Card c : flop ) {
+            Assertions.assertNotNull(c);
+        }
+        Assertions.assertEquals(myCard, flop[2]);
+    }
+
+    @Test
+    void testTurnRandom() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Call(10));
+        p2.setAction(new Call(10));
+        gsBuilder.setStreet(Street.FLOP);
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Assertions.assertNotNull(gsFinal.getTurn());
+    }
+
+    @Test
+    void testRiverFixed() throws InvalidGameStateException, InvalidActionException {
+        Card myCard = new Card("KH");
+        gsBuilder.setStreet(Street.TURN);
+        gsBuilder.setRiver(myCard);
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Assertions.assertEquals(myCard, gsFinal.getRiver());
+    }
+
+    @Test
+    void testHoleCardsAllRandom() throws InvalidGameStateException, InvalidActionException {
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Card[] holeCards = gsFinal.getHoleCards();
+        Assertions.assertEquals(4, holeCards.length);
+        for (Card c : holeCards ) {
+            Assertions.assertNotNull(c);
+        }
+    }
+
+    @Test
+    void testHoleCardsPartialRandom() throws InvalidGameStateException, InvalidActionException {
+        Card myCard1 = new Card("2D");
+        Card myCard2 = new Card("7S");
+        gsBuilder.setHoleCards(new Card[]{
+                myCard1,
+                null,
+                null,
+                myCard2
+        });
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+        Card[] holeCards = gsFinal.getHoleCards();
+        Assertions.assertEquals(4, holeCards.length);
+        for (Card c : holeCards ) {
+            Assertions.assertNotNull(c);
+        }
+        Assertions.assertEquals(myCard1, holeCards[0]);
+        Assertions.assertEquals(myCard2, holeCards[3]);
     }
 }
