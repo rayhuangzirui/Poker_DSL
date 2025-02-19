@@ -5,6 +5,7 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -137,6 +138,17 @@ public class RoundManager implements IRoundManager{
             }
         }
         // Case where showdown
-        return 1;
+        FiveCardHand[] hands = new FiveCardHand[gs.getPlayers().length];
+        Card[] communityCards = Arrays.copyOf(gs.getFlop(), 5);
+        communityCards[3] = gs.getTurn();
+        communityCards[4] = gs.getRiver();
+
+        for (int i = 0; i < gs.getPlayers().length; i++) {
+            Card[] holeCards =  Arrays.copyOfRange(gs.getHoleCards(), 2*i, 2*(i+1));
+            hands[i] = FiveCardHand.CreateBestHand(communityCards, holeCards);
+        }
+
+        // TODO add support for multiple winners
+        return FiveCardHand.DetermineWinners(hands);
     }
 }

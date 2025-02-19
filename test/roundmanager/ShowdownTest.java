@@ -143,6 +143,15 @@ public class ShowdownTest extends RoundManagerTest {
     }
 
     @Test
+    void testTiedPair() throws Exception {
+        testShowdown(
+                Card.MakeCards("AH 3D 5C 7S 8C"),
+                Card.MakeCards("AD QC AC KD"),
+                1
+        );
+    }
+
+    @Test
     void test4Pair() throws Exception {
         testShowdown(
                 Card.MakeCards("AH 3D 5C 7S 8C"),
@@ -291,6 +300,24 @@ public class ShowdownTest extends RoundManagerTest {
         testShowdown(
                 Card.MakeCards("AC 4C 5H 8S 8C"),
                 Card.MakeCards("2C 3C 6C 7C"),
+                1
+        );
+    }
+
+    @Test
+    void testStraightFlush() throws Exception {
+        testShowdown(
+                Card.MakeCards("4C 5C 8D 8C 8S"),
+                Card.MakeCards("5D 5S 6C 7C"),
+                1
+        );
+    }
+
+    @Test
+    void testStraightFlush2() throws Exception {
+        testShowdown(
+                Card.MakeCards("5H 7D 7C 8C 8S"),
+                Card.MakeCards("5D 5S 5C 6C"),
                 1
         );
     }
