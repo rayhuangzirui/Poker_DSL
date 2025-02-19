@@ -2,6 +2,7 @@ package reporter;
 
 import libs.GameState;
 import libs.GameStateBuilder;
+import libs.Street;
 import libs.exceptions.InvalidGameStateException;
 import mock.PlayerMock;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,12 @@ public class ReporterTest {
     void testNullCase() {
         String result = reporter.reportSimulateHand(null, null);
         assertEquals("No simulated hand results to report", result);
+    }
+
+    @Test
+    void testNullGameCase() {
+        String result = reporter.reportSimulateGame(null, null);
+        assertEquals("No simulated game results to report", result);
     }
 
     @Test
@@ -73,4 +80,156 @@ public class ReporterTest {
         assertTrue(result.contains("Player 2: 0.3"));
     }
 
+    @Test
+    void testAverageGains() throws InvalidGameStateException {
+        GameState[] states = new GameState[10];
+        gsb.setPlayers(new PlayerMock[]{p1, p2});
+        gsb.setBalances(new float[]{1000, 1000});
+        GameState initialGameState = gsb.build();
+
+        // set states s.t. P1 gains 100 each game, P2 loses 100 each game
+        for (int i = 0; i < 10; i++) {
+            gsb.setBalances(new float[]{1100, 900});
+            try {
+                states[i] = gsb.build();
+            } catch (InvalidGameStateException e) {
+                fail("InvalidGameStateException is thrown");
+            }
+        }
+
+        String result = reporter.reportSimulateGame(initialGameState, states);
+
+        assertTrue(result.contains("Average gain/loss:"));
+        assertTrue(result.contains("Player 1: 100.0"));
+        assertTrue(result.contains("Player 2: -100.0"));
+    }
+
+
+    @Test
+    void testFoldRates() throws InvalidGameStateException {
+        GameState[] states = new GameState[10];
+        gsb.setPlayers(new PlayerMock[]{p1, p2});
+
+        // Set up initial state
+        gsb.setBalances(new float[]{1000, 1000});
+        gsb.setFolded(new boolean[]{false, false});
+        GameState initialGameState = gsb.build();
+
+        // P1 folds 8 times, P2 folds 2 times
+        for (int i = 0; i < 8; i++) {
+            gsb.setFolded(new boolean[]{true, false});
+            try {
+                states[i] = gsb.build();
+            } catch (InvalidGameStateException e) {
+                fail("InvalidGameStateException is thrown");
+            }
+        }
+        for (int i = 8; i < 10; i++) {
+            gsb.setFolded(new boolean[]{false, true});
+            try {
+                states[i] = gsb.build();
+            } catch (InvalidGameStateException e) {
+                fail("InvalidGameStateException is thrown");
+            }
+        }
+
+        String result = reporter.reportSimulateGame(initialGameState, states);
+
+        assertTrue(result.contains("Fold rate:"));
+        assertTrue(result.contains("Player 1: 0.8"));
+        assertTrue(result.contains("Player 2: 0.2"));
+    }
+
+    @Test
+    void testShowdownRates() throws InvalidGameStateException {
+        GameState[] states = new GameState[10];
+        gsb.setPlayers(new PlayerMock[]{p1, p2});
+        gsb.setBalances(new float[]{1000, 1000});
+        gsb.setFolded(new boolean[]{false, false});
+        GameState initialGameState = gsb.build();
+
+        // 6 games reach showdown, neither player folding
+        for (int i = 0; i < 6; i++) {
+            gsb.setStreet(Street.SHOWDOWN);
+            gsb.setFolded(new boolean[]{false, false});
+            try {
+                states[i] = gsb.build();
+            } catch (InvalidGameStateException e) {
+                fail("InvalidGameStateException is thrown");
+            }
+        }
+
+        // 4 games, with P1 folding
+        for (int i = 6; i < 10; i++) {
+            gsb.setStreet(Street.FLOP);
+            gsb.setFolded(new boolean[]{true, false});
+            try {
+                states[i] = gsb.build();
+            } catch (InvalidGameStateException e) {
+                fail("InvalidGameStateException is thrown");
+            }
+        }
+
+        String result = reporter.reportSimulateGame(initialGameState, states);
+
+        assertTrue(result.contains("Showdown rate:"));
+        assertTrue(result.contains("Player 1: 0.6"));
+        assertTrue(result.contains("Player 2: 0.6"));
+    }
+
+    @Test
+    void testMixedGameStates() throws InvalidGameStateException {
+        GameState[] states = new GameState[4];
+        gsb.setPlayers(new PlayerMock[]{p1, p2});
+        gsb.setBalances(new float[]{100, 100}); // Initial balance for all games
+        GameState initialGameState = gsb.build();
+
+        // Game 1: P1 wins at showdown
+        gsb.setStreet(Street.ROUND_OVER);
+        gsb.setFolded(new boolean[]{false, false});
+        gsb.setBalances(new float[]{150, 50});
+        states[0] = gsb.build();
+
+        // Game 2: P2 wins, P1 folds
+        gsb.setStreet(Street.ROUND_OVER);
+        gsb.setFolded(new boolean[]{true, false});
+        gsb.setBalances(new float[]{70, 130});
+        states[1] = gsb.build();
+
+        // Game 3: P1 wins, P2 folds
+        gsb.setStreet(Street.ROUND_OVER);
+        gsb.setFolded(new boolean[]{false, true});
+        gsb.setBalances(new float[]{140, 60});
+        states[2] = gsb.build();
+
+        // Game 4: P2 wins at showdown
+        gsb.setStreet(Street.ROUND_OVER);
+        gsb.setFolded(new boolean[]{false, false});
+        gsb.setBalances(new float[]{40, 160});
+        states[3] = gsb.build();
+
+        String result = reporter.reportSimulateGame(initialGameState, states);
+
+        // win rates
+        assertTrue(result.contains("Win rate:"));
+        assertTrue(result.contains("Player 1: 0.5"));
+        assertTrue(result.contains("Player 2: 0.5"));
+
+        // average gains/losses
+        // P1: (+50-30+40-60)/4 = 0
+        // P2: (-50+30-40+60)/4 = 0
+        assertTrue(result.contains("Average gain/loss:"));
+        assertTrue(result.contains("Player 1: 0.0"));
+        assertTrue(result.contains("Player 2: 0.0"));
+
+        // fold rates
+        assertTrue(result.contains("Fold rate:"));
+        assertTrue(result.contains("Player 1: 0.25"));
+        assertTrue(result.contains("Player 2: 0.25"));
+
+        // showdown rates
+        assertTrue(result.contains("Showdown rate:"));
+        assertTrue(result.contains("Player 1: 0.5"));
+        assertTrue(result.contains("Player 2: 0.5"));
+    }
 }

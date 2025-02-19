@@ -1,6 +1,7 @@
 package reporter;
 
 import libs.GameState;
+import libs.Street;
 
 public class Reporter implements IReporter {
     @Override
@@ -9,7 +10,37 @@ public class Reporter implements IReporter {
             return "No simulated hand results to report";
         }
 
-        return "Not Implemented";
+        StringBuilder report = new StringBuilder();
+
+        // 1. win rate
+        double[] winRates = computeAvgWinRates(simulatedGameStates);
+        report.append("Win rate:\n");
+        for (int i = 0; i < winRates.length; i++) {
+            report.append(String.format("Player %d: %.2f\n", i + 1, winRates[i]));
+        }
+
+        // 2. average gain/loss
+        float[] avgGains = computeAvgGains(initialGameState, simulatedGameStates);
+        report.append("\nAverage gain/loss:\n");
+        for (int i = 0; i < avgGains.length; i++) {
+            report.append(String.format("Player %d: %.2f\n", i + 1, avgGains[i]));
+        }
+
+        // 3. fold rate
+        double[] foldRates = computeAvgFoldRates(simulatedGameStates);
+        report.append("\nFold rate:\n");
+        for (int i = 0; i < foldRates.length; i++) {
+            report.append(String.format("Player %d: %.2f\n", i + 1, foldRates[i]));
+        }
+
+        // 4. showdown rate
+        double[] showdownRates = computeAvgShowDownRates(simulatedGameStates);
+        report.append("\nShowdown rate:\n");
+        for (int i = 0; i < showdownRates.length; i++) {
+            report.append(String.format("Player %d: %.2f\n", i + 1, showdownRates[i]));
+        }
+
+        return report.toString();
     }
 
     @Override
@@ -18,14 +49,14 @@ public class Reporter implements IReporter {
             return "No simulated game results to report";
         }
 
-        return "Not Implemented";
+        return reportSimulateHand(initialGameState, simulatedGameStates);
     }
 
     /**
      * @return win rates [0, 1] for each player
      */
     private double[] computeAvgWinRates(GameState[] gs) {
-        if (gs == null || gs.length == 0) { return null; }
+        if (gs == null || gs.length == 0 || gs[0].getPlayers() == null) { return null; }
 
         int numPlayers = gs[0].getPlayers().length;
         double[] rv = new double[numPlayers];
@@ -105,11 +136,63 @@ public class Reporter implements IReporter {
      *
      * @return average fold rates of each player as
      */
-    private double[] computeAvgFoldRates(GameState gs) {
-        return null;
+    private double[] computeAvgFoldRates(GameState[] simulatedGameStates) {
+        if (simulatedGameStates == null || simulatedGameStates.length == 0) {
+            return null;
+        }
+
+        int numPlayers = simulatedGameStates[0].getFolded().length;
+        if (numPlayers == 0) return null;
+
+        int[] foldCount = new int[numPlayers];
+        for (int i = 0; i < numPlayers; i++) {
+            for (GameState gameState : simulatedGameStates) {
+                foldCount[i] += gameState.getFolded()[i] ? 1 : 0;
+            }
+        }
+
+        int numGames = simulatedGameStates.length;
+        double[] foldRates = new double[numPlayers];
+        for (int i = 0; i < numPlayers; i++) {
+            foldRates[i] = (double) foldCount[i] / numGames;
+        }
+
+        return foldRates;
     }
 
-    private double[] computeAvgShowDownRates(GameState gs) {
-        return null;
+    private double[] computeAvgShowDownRates(GameState[] simulatedGameStates) {
+        if (simulatedGameStates == null || simulatedGameStates.length == 0) {
+            return null;
+        }
+
+        int numPlayers = simulatedGameStates[0].getFolded().length;
+        if (numPlayers == 0) return null;
+
+        int[] showdownCount = new int[numPlayers];
+
+        for (GameState gameState : simulatedGameStates) {
+            if (gameState.getStreet() != Street.SHOWDOWN && gameState.getStreet() != Street.ROUND_OVER) continue;
+
+            // couont players who have not folded
+            int playerOnTable = 0;
+            for (Boolean folded : gameState.getFolded()) {
+                playerOnTable += !folded ? 1 : 0;
+            }
+
+            // if only 0, or 1 player on table, no showdown
+            if (playerOnTable < 2) continue;
+
+            for (int i = 0; i < numPlayers; i++) {
+                if (!gameState.getFolded()[i]) showdownCount[i]++; // add 1 if the player is not folded
+            }
+        }
+
+        double[] showdownRates = new double[numPlayers];
+        int numGames = simulatedGameStates.length;
+        for (int i = 0; i < numPlayers; i++) {
+            showdownRates[i] = (double) showdownCount[i] / numGames;
+        }
+
+        return showdownRates;
     }
 }
