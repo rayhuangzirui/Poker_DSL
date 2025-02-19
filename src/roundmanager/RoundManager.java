@@ -33,7 +33,7 @@ public class RoundManager implements IRoundManager{
         if (shouldRoundEnd(gs)) {
             finishRound(gs);
         } else {
-            gs.setStreet(gs.getStreet().getNext());
+            moveToNextRound(gs);
         }
         return gs;
     }
@@ -117,6 +117,11 @@ public class RoundManager implements IRoundManager{
         return false;
     }
 
+    private void moveToNextRound(GameState gs) {
+        gs.setStreet(gs.getStreet().getNext());
+        // TODO need to deal random cards to flop, river, and turn
+    }
+
     private void finishRound(GameState gs) {
         if (!shouldRoundEnd(gs)) {
             System.err.println("Tried to finish round that should not be finished");
@@ -145,7 +150,7 @@ public class RoundManager implements IRoundManager{
 
         for (int i = 0; i < gs.getPlayers().length; i++) {
             Card[] holeCards =  Arrays.copyOfRange(gs.getHoleCards(), 2*i, 2*(i+1));
-            hands[i] = FiveCardHand.CreateBestHand(communityCards, holeCards);
+            hands[i] = FiveCardHand.MakeBestHand(communityCards, holeCards);
         }
 
         // TODO add support for multiple winners

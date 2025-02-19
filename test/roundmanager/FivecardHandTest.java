@@ -2,7 +2,6 @@ package roundmanager;
 
 import libs.*;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -29,11 +28,11 @@ public class FivecardHandTest {
         if (cards.length != 5) {
             throw new Exception("Invalid cards provided");
         }
-        FiveCardHand h = FiveCardHand.CreateBestHand(cards);
+        FiveCardHand h = FiveCardHand.MakeBestHand(cards);
 
-        Arrays.sort(cards, Comparator.comparing(Card::getRank));
-        Arrays.sort(h.getCards(), Comparator.comparing(Card::getRank));
-        Assertions.assertEquals(cards, h.getCards());
+        Arrays.sort(cards);
+        Arrays.sort(h.getCards());
+        Assertions.assertArrayEquals(cards, h.getCards());
         Assertions.assertEquals(handRank, h.getHandRank());
     }
 
@@ -45,11 +44,11 @@ public class FivecardHandTest {
         if (bestCards.length != 5) {
             throw new Exception("Invalid best cards provided");
         }
-        FiveCardHand h = FiveCardHand.CreateBestHand(communityCards, holeCards);
+        FiveCardHand h = FiveCardHand.MakeBestHand(communityCards, holeCards);
 
-        Arrays.sort(bestCards, Comparator.comparing(Card::getRank));
-        Arrays.sort(h.getCards(), Comparator.comparing(Card::getRank));
-        Assertions.assertEquals(bestCards, h.getCards());
+        Arrays.sort(bestCards);
+        Arrays.sort(h.getCards());
+        Assertions.assertArrayEquals(bestCards, h.getCards());
         Assertions.assertEquals(handRank, h.getHandRank());
     }
 
@@ -75,7 +74,7 @@ public class FivecardHandTest {
 
     @Test
     public void testSimpleTrips() throws Exception {
-        testHandSimple("AH 3C 3D 3C 10D", HandRank.TRIPS);
+        testHandSimple("AH 3C 3D 3H 10D", HandRank.TRIPS);
     }
 
     @Test
@@ -90,7 +89,7 @@ public class FivecardHandTest {
 
     @Test
     public void testSimpleQuads() throws Exception {
-        testHandSimple("AH AC AD AC 2D", HandRank.QUADS);
+        testHandSimple("AH AC AD AS 2D", HandRank.QUADS);
     }
 
     @Test
@@ -100,7 +99,7 @@ public class FivecardHandTest {
 
     @Test
     public void testSimpleRoyalFLush() throws Exception {
-        testHandSimple("10S JS QS KS AS", HandRank.STRAIGHT_FLUSH);
+        testHandSimple("10S JS QS KS AS", HandRank.ROYAL_FLUSH);
     }
 
 
@@ -147,7 +146,7 @@ public class FivecardHandTest {
         testHandGame(
                 "AH 4D 5S 7C 3C",
                 "2S 3H",
-                "AH 2S 3H 4D 5S",
+                "AH 2S 3C 4D 5S",
                 HandRank.STRAIGHT);
     }
 
@@ -199,9 +198,9 @@ public class FivecardHandTest {
     @Test
     public void testRoyalFlush() throws Exception {
         testHandGame(
-                "10D QD JQ KQ 9D",
+                "10D QD JD KD 9D",
                 "AD 2D",
-                "10D QD JD QD KD AD",
+                "10D JD QD KD AD",
                 HandRank.ROYAL_FLUSH);
     }
 }

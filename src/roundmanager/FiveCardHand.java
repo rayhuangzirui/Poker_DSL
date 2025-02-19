@@ -7,9 +7,9 @@ import libs.Suit;
 import java.util.*;
 import java.util.function.Function;
 
-public class FiveCardHand {
+public class FiveCardHand implements Comparable<FiveCardHand> {
     private final Card[] cards;
-    private final HandRank handRank;
+    private HandRank handRank;
 
     private FiveCardHand(Card[] cards, HandRank handRank) {
         if (cards == null || cards.length != 5) {
@@ -28,18 +28,21 @@ public class FiveCardHand {
         return handRank;
     }
 
+    public void setHandRank(HandRank handRank) {
+        this.handRank = handRank;
+    }
+
     // TODO add support for tied pots
     public static int DetermineWinners(FiveCardHand[] hands) {
-        int highestHandRank = -1;
         Set<Integer> winners = new HashSet<>();
+        FiveCardHand winningHand = null;
         for (int i = 0; i < hands.length; i++) {
             FiveCardHand hand = hands[i];
-            int ordinal = hand.getHandRank().ordinal();
-            if (highestHandRank < ordinal) {
-                highestHandRank = ordinal;
+            if (winningHand == null || winningHand.compareTo(hand) < 0) {
+                winningHand = hand;
                 winners.clear();
                 winners.add(i);
-            } else if (ordinal == highestHandRank) {
+            } else if (winningHand.compareTo(hand) == 0) {
                 winners.add(i);
             }
         }
@@ -49,7 +52,7 @@ public class FiveCardHand {
         return ret[0];
     }
 
-    public static FiveCardHand CreateBestHand(Card[] communityCards, Card[] holeCards) {
+    public static FiveCardHand MakeBestHand(Card[] communityCards, Card[] holeCards) {
         if (communityCards == null || communityCards.length != 5) {
             throw new IllegalArgumentException("communityCards must have 5 elements");
         }
@@ -59,21 +62,21 @@ public class FiveCardHand {
 
         Card[] cards = CombineAndSortCards(communityCards, holeCards);
 
-        return CreateBestHand(cards);
+        return MakeBestHand(cards);
     }
 
-    public static FiveCardHand CreateBestHand(Card[] cards) {
+    public static FiveCardHand MakeBestHand(Card[] cards) {
         List<Function<Card[], FiveCardHand>> handCheckers = List.of(
-                FiveCardHand::CreateRoyalFlush,
-                FiveCardHand::CreateStraightFlush,
-                FiveCardHand::CreateQuads,
-                FiveCardHand::CreateFullHouse,
-                FiveCardHand::CreateFlush,
-                FiveCardHand::CreateStraight,
-                FiveCardHand::CreateTrips,
-                FiveCardHand::CreateTwoPair,
-                FiveCardHand::CreatePair,
-                FiveCardHand::CreateHighCard
+                FiveCardHand::MakeRoyalFlush,
+                FiveCardHand::MakeStraightFlush,
+                FiveCardHand::MakeQuads,
+                FiveCardHand::MakeFullHouse,
+                FiveCardHand::MakeFlush,
+                FiveCardHand::MakeStraight,
+                FiveCardHand::MakeTrips,
+                FiveCardHand::MakeTwoPair,
+                FiveCardHand::MakePair,
+                FiveCardHand::MakeHighCard
         );
         for (Function<Card[], FiveCardHand> checker : handCheckers) {
             FiveCardHand bestHand = checker.apply(cards);
@@ -84,8 +87,8 @@ public class FiveCardHand {
         return null;
     }
 
-    private static FiveCardHand CreateRoyalFlush(Card[] cards) {
-        FiveCardHand hand = CreateStraightFlush(cards);
+    private static FiveCardHand MakeRoyalFlush(Card[] cards) {
+        FiveCardHand hand = MakeStraightFlush(cards);
         if (hand == null) {
             return null;
         }
@@ -96,12 +99,13 @@ public class FiveCardHand {
         if (ranks.containsAll(List.of(new Rank[]{
             Rank.ACE, Rank.KING, Rank.QUEEN, Rank.JACK, Rank.KING
         }))) {
+            hand.setHandRank(HandRank.ROYAL_FLUSH);
             return hand;
         }
         return null;
     }
 
-    private static FiveCardHand CreateStraightFlush(Card[] cards) {
+    private static FiveCardHand MakeStraightFlush(Card[] cards) {
         Map<Suit, List<Card>> suitMap = new HashMap<>();
         for (Card card : cards) {
             suitMap.computeIfAbsent(card.getSuit(), k -> new ArrayList<>()).add(card);
@@ -111,8 +115,9 @@ public class FiveCardHand {
             if (suitCards.size() < 5) {
                 continue;
             }
-            FiveCardHand hand = CreateStraight(suitCards.toArray(new Card[0]));
+            FiveCardHand hand = MakeStraight(suitCards.toArray(new Card[0]));
             if (hand != null) {
+                hand.setHandRank(HandRank.STRAIGHT_FLUSH);
                 return hand;
             }
         }
@@ -120,37 +125,174 @@ public class FiveCardHand {
         return null;
     }
 
-    private static FiveCardHand CreateQuads(Card[] cards) {
+    private static FiveCardHand MakeQuads(Card[] cards) {
+        // TODO replace this if it doesn't work
+        TreeMap<Rank, List<Card>> rankMap = new TreeMap<>(Collections.reverseOrder());
+        for (Card card : cards) {
+            rankMap.computeIfAbsent(card.getRank(), k -> new ArrayList<>()).add(card);
+        }
+
+        // Find quads
+        List<Card> bestHand = null;
+        for (Map.Entry<Rank, List<Card>> entry : rankMap.entrySet()) {
+            List<Card> cardList = entry.getValue();
+            if (cardList.size() == 4) {
+                bestHand = cardList;
+                rankMap.remove(entry.getKey());
+                break;
+            }
+        }
+        if (bestHand == null) {
+            return null;
+        }
+
+        // Find kicker
+        bestHand.add(rankMap.firstEntry().getValue().getFirst());
+        return new FiveCardHand(bestHand.toArray(Card[]::new), HandRank.QUADS);
+    }
+
+    private static FiveCardHand MakeFullHouse(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
+        List<Card> trips = CreateHighestMatch(rankMap, 3);
+        List<Card> pair = CreateHighestMatch(rankMap, 2);
+        if (trips == null || pair == null) {
+            return null;
+        }
+        trips.addAll(pair);
+        Card[] bestHand = trips.toArray(new Card[0]);
+        return new FiveCardHand(bestHand, HandRank.FULL_HOUSE);
+    }
+
+    private static FiveCardHand MakeFlush(Card[] cards) {
+        Map<Suit, List<Card>> suitMap = new HashMap<>();
+        for (Card card : cards) {
+            suitMap.computeIfAbsent(card.getSuit(), k -> new ArrayList<>()).add(card);
+        }
+
+        for (List<Card> suitCards : suitMap.values()) {
+            if (suitCards.size() >= 5) {
+                FiveCardHand ret = MakeHighCard(suitCards.toArray(new Card[0]));
+                ret.setHandRank(HandRank.FLUSH);
+                return ret;
+            }
+        }
+
         return null;
     }
 
-    private static FiveCardHand CreateFullHouse(Card[] cards) {
+    private static FiveCardHand MakeStraight(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
+        List<Card> straight = new ArrayList<>();
+        Rank lastRank = null;
+        for (Map.Entry<Rank, List<Card>> entry : rankMap.entrySet()) {
+            Rank rank = entry.getKey();
+            if (lastRank == null || rank.ordinal() != lastRank.ordinal() - 1) {
+                straight.clear();
+            }
+            lastRank = rank;
+            straight.add(entry.getValue().getFirst());
+            if (straight.size() >= 5) {
+                FiveCardHand ret = new FiveCardHand(straight.toArray(new Card[0]), HandRank.STRAIGHT);
+                return ret;
+            }
+        }
+        // Special case where Ace is bottom of straight
+        if (straight.size() == 4 && straight.getLast().getRank() == Rank.TWO && rankMap.containsKey(Rank.ACE)) {
+            straight.add(rankMap.get(Rank.ACE).getFirst());
+            FiveCardHand ret = new FiveCardHand(straight.toArray(new Card[0]), HandRank.STRAIGHT);
+            return ret;
+        }
         return null;
     }
 
-    private static FiveCardHand CreateFlush(Card[] cards) {
-        return null;
+    private static FiveCardHand MakeTrips(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
+        List<Card> trips = CreateHighestMatch(rankMap, 3);
+        List<Card> kickers = SelectHighestCards(rankMap, 2);
+        if (trips == null || kickers.size() != 2) {
+            return null;
+        }
+        trips.addAll(kickers);
+        Card[] bestHand = trips.toArray(new Card[0]);
+        return new FiveCardHand(bestHand, HandRank.TRIPS);
     }
 
-    private static FiveCardHand CreateStraight(Card[] cards) {
-
-        return null;
+    private static FiveCardHand MakeTwoPair(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
+        List<Card> pair1 = CreateHighestMatch(rankMap, 2);
+        List<Card> pair2 = CreateHighestMatch(rankMap, 2);
+        List<Card> kicker = SelectHighestCards(rankMap, 1);
+        if (pair1 == null || pair2 == null || kicker.isEmpty()) {
+            return null;
+        }
+        pair1.addAll(pair2);
+        pair1.addAll(kicker);
+        Card[] bestHand = pair1.toArray(new Card[0]);
+        return new FiveCardHand(bestHand, HandRank.TWO_PAIR);
     }
 
-    private static FiveCardHand CreateTrips(Card[] cards) {
-        return null;
+    private static FiveCardHand MakePair(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
+        List<Card> pair = CreateHighestMatch(rankMap, 2);
+        List<Card> kickers = SelectHighestCards(rankMap, 3);
+        if (pair == null || kickers.isEmpty()) {
+            return null;
+        }
+        pair.addAll(kickers);
+        Card[] bestHand = pair.toArray(new Card[0]);
+        return new FiveCardHand(bestHand, HandRank.PAIR);
     }
 
-    private static FiveCardHand CreateTwoPair(Card[] cards) {
-        return null;
+    private static FiveCardHand MakeHighCard(Card[] cards) {
+        Card[] bestCards = SelectHighestCards(cards, 5);
+        return new FiveCardHand(bestCards, HandRank.HIGH_CARD);
     }
 
-    private static FiveCardHand CreatePair(Card[] cards) {
-        return null;
+    private static Card[] SelectHighestCards(Card[] cards, int nCards) {
+        if (cards == null || cards.length < nCards) {
+            throw new IllegalArgumentException("cards must have at least " + nCards + " cards");
+        }
+        Arrays.sort(cards);
+        Card[] ret = Arrays.copyOfRange(cards, cards.length - nCards, cards.length);
+        return ret;
     }
 
-    private static FiveCardHand CreateHighCard(Card[] cards) {
-        return null;
+    private static List<Card> SelectHighestCards(TreeMap<Rank, List<Card>> rankMap, int nCards) {
+        List<Card> bestCards = new ArrayList<>();
+        for (List<Card> cards : rankMap.values()) {
+            bestCards.addAll(cards.subList(0, Math.min(
+                    nCards - bestCards.size(), cards.size()
+            )));
+            if (bestCards.size() == nCards) {
+                return bestCards;
+            }
+        }
+        throw new IllegalArgumentException("rankMap must have at least " + nCards + " cards");
+    }
+
+    private static TreeMap<Rank, List<Card>> CreateRankMap(Card[] cards) {
+        TreeMap<Rank, List<Card>> rankMap = new TreeMap<>(Collections.reverseOrder());
+        for (Card card : cards) {
+            rankMap.computeIfAbsent(card.getRank(), k -> new ArrayList<>()).add(card);
+        }
+        return rankMap;
+    }
+
+    // Used to make pairs/trips, removes the entry from the rankMap
+    private static List<Card> CreateHighestMatch(TreeMap<Rank, List<Card>> rankMap, int n) {
+        List<Card> bestHand = null;
+        for (Map.Entry<Rank, List<Card>> entry : rankMap.entrySet()) {
+            List<Card> cardList = entry.getValue();
+            if (cardList.size() > n) {
+                System.out.println("Warning: Tried to create match, but better hand was found");
+            }
+            else if (cardList.size() == n) {
+                bestHand = cardList;
+                rankMap.remove(entry.getKey());
+                break;
+            }
+        }
+        return bestHand;
     }
 
     private static Card[] CombineAndSortCards(Card[] c1, Card[] c2) {
@@ -159,5 +301,13 @@ public class FiveCardHand {
         System.arraycopy(c2, 0, combinedArray, c1.length, c2.length);
         Arrays.sort(combinedArray);
         return combinedArray;
+    }
+
+    @Override
+    public int compareTo(FiveCardHand o) {
+        if (this.handRank.ordinal() != o.handRank.ordinal()) {
+            return this.handRank.ordinal() - o.handRank.ordinal();
+        }
+        return 0;
     }
 }

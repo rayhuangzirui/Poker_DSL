@@ -224,6 +224,15 @@ public class ShowdownTest extends RoundManagerTest {
     }
 
     @Test
+    void testStraights2() throws Exception {
+        testShowdown(
+                Card.MakeCards("AH 2D 3C 8S 9C"),
+                Card.MakeCards("4C 5S 6D 7S"),
+                1
+        );
+    }
+
+    @Test
     void testFlushStraight() throws Exception {
         testShowdown(
                 Card.MakeCards("AC 3H 5C 7H 8H"),

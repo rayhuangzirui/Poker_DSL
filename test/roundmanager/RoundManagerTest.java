@@ -327,7 +327,7 @@ public class RoundManagerTest {
     }
 
     @Test
-    void testStreets() {
+    void testStreets() throws InvalidGameStateException, InvalidActionException {
         p1.setAction(new Call(10));
         p2.setAction(new Call(10));
 
@@ -336,7 +336,7 @@ public class RoundManagerTest {
                 continue;
             }
             GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
-            GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
+            GameState gsFinal = rm.playRound(gsInitial);
 
             gsBuilder.setStreet(street.getNext());
             GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
