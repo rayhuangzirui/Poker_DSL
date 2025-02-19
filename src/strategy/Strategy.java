@@ -4,6 +4,8 @@ import ast.PlayerStrategy;
 import libs.Action;
 import libs.GameState;
 
+import java.util.HashMap;
+
 public class Strategy implements IStrategy {
     PlayerStrategy playerStrategy;
 
@@ -12,7 +14,7 @@ public class Strategy implements IStrategy {
     }
 
     @Override
-    public Action decideAction(GameState gm) {
+    public Action decideAction(GameState gm, HashMap<String, Object> playerAttributes) {
         // TODO
         return null;
     }
