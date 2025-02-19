@@ -1,18 +1,15 @@
 package strategy;
 
-import ast.PlayerStrategy;
+
 import libs.Action;
 import libs.GameState;
 
-public class Strategy implements IStrategy {
-    PlayerStrategy playerStrategy;
+import java.util.HashMap;
 
-    public Strategy(PlayerStrategy playerStrategy) {
-        this.playerStrategy = playerStrategy;
-    }
+public class Strategy implements IStrategy {
 
     @Override
-    public Action decideAction(GameState gm) {
+    public Action decideAction(GameState gm, HashMap<String, Integer> playerAttributes) {
         // TODO
         return null;
     }

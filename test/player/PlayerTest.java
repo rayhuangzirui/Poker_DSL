@@ -1,17 +1,33 @@
 package player;
 
-import ast.PlayerStrategy;
+import ast.createPlayer.Attribute;
+import ast.createPlayer.CreatePlayer;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import strategy.IStrategy;
 import strategy.Strategy;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 public class PlayerTest {
+    CreatePlayer ast;
+
+    @BeforeEach
+    void setUp() {
+        List<Attribute> attributes = new ArrayList<>();
+        attributes.add(new Attribute("attr1", 1));
+        attributes.add(new Attribute("attr2", 2));
+        ast = new CreatePlayer("player1", attributes);
+    }
+
     @Test
-    void canAssignStrategy() {
-        Player ps = new Player();
-        Strategy st = new Strategy(new PlayerStrategy("strategy1"));
-        ps.assignStrategy(st);
-        assert ps.strategy == st;
+    void canCreatePlayer() {
+        Player player = new Player(ast);
+        assertEquals("player1", player.getName());
+        assertEquals(1, player.getAttribute("attr1"));
+        assertEquals(2, player.getAttribute("attr2"));
     }
 }
