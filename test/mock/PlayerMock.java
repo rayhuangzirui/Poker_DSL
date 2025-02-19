@@ -24,13 +24,23 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
-    public void addAttribute(String key, Object value) {
+    public void addAttribute(String key, int value) {
         // do nothing
     }
 
     @Override
     public void setName(String name) {
         // do nothing
+    }
+
+    @Override
+    public String getName() {
+        return "PlayerMock";
+    }
+
+    @Override
+    public int getAttribute(String key) {
+        return 0;
     }
 
     @Override

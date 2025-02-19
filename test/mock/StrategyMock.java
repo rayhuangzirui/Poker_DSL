@@ -10,7 +10,7 @@ import java.util.HashMap;
 public class StrategyMock implements IStrategy {
 
     @Override
-    public Action decideAction(GameState gm, HashMap<String, Object> playerAttributes) {
+    public Action decideAction(GameState gm, HashMap<String, Integer> playerAttributes) {
         return new Fold();
     }
 }

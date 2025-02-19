@@ -12,7 +12,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 public class Main {
-    public static void main(String[] args) throws IOException {
+/*    public static void main(String[] args) throws IOException {
         PokerLexer lexer = new PokerLexer(CharStreams.fromFileName("input.poker"));
         for (Token token : lexer.getAllTokens()) {
             System.out.println(token);
@@ -31,6 +31,6 @@ public class Main {
 //        parsedProgram.evaluate(out);
         out.close();
         System.out.println("Done evaluation");
-    }
+    }*/
 
 }

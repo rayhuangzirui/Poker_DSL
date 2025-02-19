@@ -5,13 +5,19 @@ import libs.Action;
 import libs.GameState;
 import libs.exceptions.NoStrategyException;
 import strategy.IStrategy;
+import visitor.PlayerVisitor;
 
 import java.util.HashMap;
 
 public class Player implements IPlayer {
-    IStrategy strategy = null;
-    HashMap<String, Object> attributes = new HashMap<>();
-    String name = null;
+    public IStrategy strategy = null;
+    public HashMap<String, Integer> attributes = new HashMap<>();
+    public String name = null;
+
+    public Player (CreatePlayer ast) {
+        PlayerVisitor visitor = new PlayerVisitor();
+        visitor.visit(ast, this);
+    }
 
     @Override
     public void assignStrategy(IStrategy strategy) {
@@ -19,13 +25,23 @@ public class Player implements IPlayer {
     }
 
     @Override
-    public void addAttribute(String key, Object value) {
+    public void addAttribute(String key, int value) {
         attributes.put(key, value);
     }
 
     @Override
     public void setName(String name) {
         this.name = name;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public int getAttribute(String key) {
+        return attributes.get(key);
     }
 
     @Override
