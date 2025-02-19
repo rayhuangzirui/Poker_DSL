@@ -26,25 +26,28 @@ public class ReporterTest {
 
     @Test
     void testNullCase() {
-        String result = reporter.reportSimulateHand(null);
+        String result = reporter.reportSimulateHand(null, null);
         assertEquals("No simulated hand results to report", result);
     }
 
     @Test
     void testEmptyCase() {
-        String result = reporter.reportSimulateHand(new GameState[0]);
+        String result = reporter.reportSimulateHand(new GameState(), new GameState[0]);
         assertEquals("No simulated hand results to report", result);
     }
 
     @Test
-    void testWinRates() {
+    void testWinRates() throws InvalidGameStateException  {
         GameState[] states = new GameState[10];
 
         gsb.setPlayers(new PlayerMock[]{p1, p2});
 
+        gsb.setBalances(new float[]{100, 100});
+        GameState initialGameState;
+        initialGameState = gsb.build();
+
         // player 1 win 7 games
         for (int i = 0; i < 7; i++) {
-            gsb.setInitialBalances(new float[]{100, 100});
             gsb.setBalances(new float[]{200, 0});
             try {
                 states[i] = gsb.build();
@@ -55,7 +58,6 @@ public class ReporterTest {
 
         // player 2 win 3 games
         for (int i = 7; i < 10; i++) {
-            gsb.setInitialBalances(new float[]{100, 100});
             gsb.setBalances(new float[]{0, 200});
             try {
                 states[i] = gsb.build();
@@ -64,7 +66,7 @@ public class ReporterTest {
             }
         }
 
-        String result = reporter.reportSimulateGame(states);
+        String result = reporter.reportSimulateGame(initialGameState, states);
 
         assertTrue(result.contains("Win rate:"));
         assertTrue(result.contains("Player 1: 0.7"));
