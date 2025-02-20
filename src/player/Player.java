@@ -50,6 +50,8 @@ public class Player implements IPlayer {
             throw new NoStrategyException("Strategy not assigned before being called");
         }
 
-        return strategy.decideAction(gameState, attributes);
+
+        return strategy.decideAction(gameState, this);
+
     }
 }

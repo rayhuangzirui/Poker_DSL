@@ -4,20 +4,20 @@ import ast.Statement;
 import visitor.PokerVisitor;
 
 public class UseStrategy extends Statement {
-    private final String PlayerName;
-    private final String StrategyName;
+    private final String playerName;
+    private final String strategyName;
 
-    public UseStrategy(String PlayerName, String StrategyName) {
-        this.PlayerName = PlayerName;
-        this.StrategyName = StrategyName;
+    public UseStrategy(String playerName, String strategyName) {
+        this.playerName = playerName;
+        this.strategyName = strategyName;
     }
 
     public String getPlayerName() {
-        return PlayerName;
+        return playerName;
     }
 
     public String getStrategyName() {
-        return StrategyName;
+        return strategyName;
     }
 
     @Override

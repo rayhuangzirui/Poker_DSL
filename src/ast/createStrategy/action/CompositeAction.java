@@ -4,21 +4,30 @@ import visitor.PokerVisitor;
 
 import java.util.List;
 
-public class CompositeAction extends Action {
+public class CompositeAction extends ActionNode {
     public enum LogicalOperator {
         OR
     }
 
-    private final List<Action> actions;
+    private final List<ActionNode> actions;
     private final LogicalOperator operator;
 
-    public CompositeAction(List<Action> actions, LogicalOperator operator) {
+    public CompositeAction(List<ActionNode> actions, LogicalOperator operator) {
         super(null);
         this.actions = actions;
         this.operator = operator;
     }
 
-    public List<Action> getActions() {
+
+    // only one action
+    public CompositeAction(ActionNode action) {
+        super(null);
+        this.actions = List.of(action);
+        this.operator = null;
+    }
+
+
+    public List<ActionNode> getActions() {
         return actions;
     }
 

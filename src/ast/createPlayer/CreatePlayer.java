@@ -9,9 +9,16 @@ public class CreatePlayer extends Statement {
     private final String name;
     private final List<Attribute> attributes;
 
+    // Constructor with attributes
     public CreatePlayer(String name, List<Attribute> attributes) {
         this.name = name;
         this.attributes = attributes;
+    }
+
+    // Constructor without attributes
+    public CreatePlayer(String name) {
+        this.name = name;
+        this.attributes = null;
     }
 
     public String getName() {

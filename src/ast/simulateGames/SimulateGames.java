@@ -24,6 +24,18 @@ public class SimulateGames extends Statement {
         this.optionalEndConditions = null;
     }
 
+    public String getGameName() {
+        return gameName;
+    }
+
+    public int getNumGames() {
+        return numGames;
+    }
+
+    public List<EndCondition> getEndConditions() {
+        return optionalEndConditions;
+    }
+
     @Override
     public <T, U> U accept(PokerVisitor<T, U> v, T t) {
         return v.visit(this, t);
