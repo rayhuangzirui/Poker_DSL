@@ -12,9 +12,11 @@ import visitor.StrategyVisitor;
 
 public class Strategy implements IStrategy {
     CreateStrategy ast;
+    String name;
 
     public Strategy(CreateStrategy ast) {
         this.ast = ast;
+        this.name = ast.getStrategyName();
     }
 
     @Override
