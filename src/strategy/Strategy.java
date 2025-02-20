@@ -9,6 +9,8 @@ import libs.GameState;
 import player.Player;
 import visitor.StrategyVisitor;
 
+import java.util.List;
+
 
 public class Strategy implements IStrategy {
     CreateStrategy ast;
@@ -20,9 +22,9 @@ public class Strategy implements IStrategy {
     }
 
     @Override
-    public Action decideAction(GameState gm, Player player) {
+    public Action decideAction(GameState gm, Player player, List<IStrategy> referencedStrategies) {
         StrategyVisitor visitor = new StrategyVisitor();
-        StrategyContext context = new StrategyContext(gm,player);
+        StrategyContext context = new StrategyContext(gm,player,referencedStrategies);
         return visitor.visit(ast,context);
 
     }

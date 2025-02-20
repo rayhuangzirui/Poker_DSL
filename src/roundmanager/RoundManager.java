@@ -5,6 +5,7 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +28,7 @@ public class RoundManager implements IRoundManager{
                 continue;
             }
             IPlayer player = gs.getPlayers()[i];
-            Action a = player.decideAction(gs);
+            Action a = player.decideAction(gs, new ArrayList<>());
             updateGameState(gs, a, i);
             i = (i + 1) % gs.getPlayers().length;
         } while (!shouldRoundEnd(gs) && i != lastActionIndex);

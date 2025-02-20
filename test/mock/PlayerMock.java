@@ -44,7 +44,7 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
-    public Action decideAction(GameState gameState) {
+    public Action decideAction(GameState gameState, List<IStrategy> referencedStrategies) {
         if (!actions.isEmpty()) {
             return actions.poll();
         }
