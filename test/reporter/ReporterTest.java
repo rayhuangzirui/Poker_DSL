@@ -1,5 +1,6 @@
 package reporter;
 
+import libs.Call;
 import libs.GameState;
 import libs.GameStateBuilder;
 import libs.Street;
@@ -231,5 +232,59 @@ public class ReporterTest {
         assertTrue(result.contains("Showdown rate:"));
         assertTrue(result.contains("Player 1: 0.5"));
         assertTrue(result.contains("Player 2: 0.5"));
+    }
+
+    @Test
+    void testReportHand() throws InvalidGameStateException {
+        GameState[] states = new GameState[5];
+        p1.setAction(new Call(10));
+        p2.setAction(new Call(10));
+        gsb.setPlayers(new PlayerMock[]{p1, p2});
+        gsb.setBalances(new float[]{100, 100}); // Initial balance for all games
+        gsb.setPot(30);
+        gsb.setStreet(Street.PRE_FLOP);
+        GameState initialGameState = gsb.build();
+
+        // Hand 1 and 2: Both check
+        gsb.setStreet(Street.FLOP);
+        gsb.setFolded(new boolean[]{false, false});
+        gsb.setBalances(new float[]{100, 100});
+        states[0] = gsb.build();
+        states[1] = gsb.build();
+
+        // Hand 3 and 4: P2 wins, P1 folds
+        gsb.setFolded(new boolean[]{true, false});
+        gsb.setBalances(new float[]{70, 130});
+        states[2] = gsb.build();
+        states[3] = gsb.build();
+
+        // Hand 5: P1 wins, P2 folds
+        gsb.setFolded(new boolean[]{false, true});
+        gsb.setBalances(new float[]{130, 70});
+        states[4] = gsb.build();
+
+        String result = reporter.reportSimulateGame(initialGameState, states);
+
+        // win rates
+        assertTrue(result.contains("Win rate:"));
+        assertTrue(result.contains("Player 1: 0.20"));
+        assertTrue(result.contains("Player 2: 0.40"));
+
+        // average gains/losses
+        // P1: (+50-30+40-60)/4 = 0
+        // P2: (-50+30-40+60)/4 = 0
+        assertTrue(result.contains("Average gain/loss:"));
+        assertTrue(result.contains("Player 1: -6.0"));
+        assertTrue(result.contains("Player 2: 6.0"));
+
+        // fold rates
+        assertTrue(result.contains("Fold rate:"));
+        assertTrue(result.contains("Player 1: 0.40"));
+        assertTrue(result.contains("Player 2: 0.20"));
+
+        // showdown rates
+        assertTrue(result.contains("Showdown rate:"));
+        assertTrue(result.contains("Player 1: 0.0"));
+        assertTrue(result.contains("Player 2: 0.0"));
     }
 }
