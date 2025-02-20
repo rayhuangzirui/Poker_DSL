@@ -10,9 +10,13 @@ public class GameManager implements IGameManager {
     GameState gameState;
     RoundManager rm;
 
+    public GameManager() {
+        this.rm = new RoundManager();
+    }
+
     public GameManager(GameState gameState) {
         this.gameState = gameState;
-        rm = new RoundManager();
+        this.rm = new RoundManager();
     }
 
     public GameState getGameState() {
