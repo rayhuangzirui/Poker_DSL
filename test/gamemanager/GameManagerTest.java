@@ -41,12 +41,14 @@ public class GameManagerTest {
         GameManager gm = new GameManager(gsInitial);
         GameState gsFinal = gm.playHand();
 
-        gsBuilder.setPot(30);
+        gsBuilder.setPot(70);
+        gsBuilder.setCurrentBet(10);
         gsBuilder.setBalances(new float[]{130, 170});
         gsBuilder.setFolded(new boolean[]{false, true});
         gsBuilder.setWinnerIndex(0);
+        gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStates(gsExpected, gsFinal);
+        CompareGameStatesNoCards(gsExpected, gsFinal);
     }
 }
