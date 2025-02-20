@@ -45,7 +45,6 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
             }
         }
 
-
         return new Fold();
     }
 
@@ -73,24 +72,46 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
             }
         }
 
-       // If no action is returned, return a fold as default action
+       // If no valid action is in this CompositeAction, return a fold as default action
        return new Fold();
     }
 
+    /**
+     * Visit the ActionNode and return the action that should be taken
+     * @param actionNode the ActionNode to visit
+     * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
+     * @return the valid actual action that takes with actual amount. Or null if the action is invalid
+     */
     @Override
     public Action visit(ActionNode actionNode, StrategyContext context) {
-        if (isValidAction(actionNode, context)) {
-            return assmbleAction(actionNode);
+
+        // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
+        if (actionNode.getActionName().equalsIgnoreCase("use")) {
+            return actionNode.getCreateStrategy().accept(this, context);
         }
 
-        return null;
+        // If it represents an Action, assemble the action and check if it is valid
+        Action action = assmbleAction(actionNode);
+        return actualAction(action, context);
     }
 
-    private boolean isValidAction(ActionNode actionNode, StrategyContext context) {
+    /**
+     * Return the actual action that should be taken with the actual amount, with respect to the GameState and Player
+     * @param action the user defined action to be taken
+     * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
+     * @return the actual action that should be taken with the actual amount, or null if the action is invalid
+     */
+    private Action actualAction(Action action, StrategyContext context) {
         // TODO
-        return true;
+        return new Fold();
     }
 
+    /**
+     * Assemble the action represented by the ActionNode
+     * @param actionNode the ActionNode to assemble the action from.
+     *                   Require that the actionNode is not USE Strategy type (see ActionNode.java)
+     * @return the assembled Action
+     */
     private Action assmbleAction(ActionNode actionNode) {
 
         return null;
