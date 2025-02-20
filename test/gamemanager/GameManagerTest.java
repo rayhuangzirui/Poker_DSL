@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import player.IPlayer;
 
+import java.util.Arrays;
+
 import static testutils.TestUtils.*;
 
 
@@ -231,6 +233,38 @@ public class GameManagerTest {
         gsBuilder.setBalances(new float[]{300, 0});
         gsBuilder.setFolded(new boolean[]{false, true});
         gsBuilder.setWinnerIndex(0);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void test3PlayerGame() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        Action[] p1Actions = new Action[9*4 + 2];
+        Arrays.fill(p1Actions, new Call(10));
+        p1.pushActions(p1Actions);
+        p1.setAction(new Fold());
+        p2.setLoopActions(new Action[] {
+                new Bet(10),
+                new Bet(20),
+                new Bet(30)
+        });
+        p3.setAction(new Call(20));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
+        gsBuilder.setBalances(new float[]{100, 200, 1500});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playGame();
+
+        gsBuilder.setPot(90);
+        gsBuilder.setCurrentBet(30);
+        gsBuilder.setBalances(new float[]{0, 1800, 0});
+        gsBuilder.setFolded(new boolean[]{true, false, true});
+        gsBuilder.setWinnerIndex(1);
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 

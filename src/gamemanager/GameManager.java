@@ -27,7 +27,6 @@ public class GameManager implements IGameManager {
 
     public void setGameState(GameState gameState) {
         this.gameState = gameState;
-        this.nHands = 0;
     }
 
     public int getMaxPlayers() {
@@ -54,7 +53,7 @@ public class GameManager implements IGameManager {
         while (gameState.getStreet() != Street.ROUND_OVER) {
             setGameState(rm.playRound(getGameState()));
         }
-        nHands++;
+        this.nHands = this.nHands + 1;
         return getGameState();
     }
 

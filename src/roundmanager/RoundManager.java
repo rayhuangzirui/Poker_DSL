@@ -25,7 +25,7 @@ public class RoundManager implements IRoundManager{
         if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
             gs.setCurrentBet(0);
         }
-        int i = 0;
+        int i = lastActionIndex;
         do {
             if (shouldRoundEnd(gs)) {
                 break;

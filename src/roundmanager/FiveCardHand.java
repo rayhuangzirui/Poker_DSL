@@ -154,8 +154,11 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
     private static FiveCardHand MakeFullHouse(Card[] cards) {
         TreeMap<Rank, List<Card>> rankMap = CreateRankMap(cards);
         List<Card> trips = CreateHighestMatch(rankMap, 3);
+        if (trips == null) {
+            return null;
+        }
         List<Card> pair = CreateHighestMatch(rankMap, 2);
-        if (trips == null || pair == null) {
+        if (pair == null) {
             return null;
         }
         trips.addAll(pair);
@@ -286,9 +289,13 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
             if (cardList.size() > n) {
                 System.out.println("Warning: Tried to create match, but better hand was found");
             }
-            else if (cardList.size() == n) {
-                bestHand = cardList;
-                rankMap.remove(entry.getKey());
+            if (cardList.size() >= n) {
+                bestHand = cardList.subList(0, n);
+                if (bestHand.size() == cardList.size()) {
+                    rankMap.remove(entry.getKey());
+                } else {
+                    rankMap.put(entry.getKey(), cardList.subList(n, cardList.size()));
+                }
                 break;
             }
         }

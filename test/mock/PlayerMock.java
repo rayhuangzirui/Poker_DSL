@@ -1,8 +1,6 @@
 package mock;
 
-import libs.Action;
-import libs.Fold;
-import libs.GameState;
+import libs.*;
 import player.IPlayer;
 import strategy.IStrategy;
 
@@ -47,18 +45,19 @@ public class PlayerMock implements IPlayer {
 
     @Override
     public Action decideAction(GameState gameState, List<IStrategy> referencedStrategies) {
+        Action a = new Fold();
         if (loopActions != null) {
-            Action a = loopActions[loopIndex];
+            a = loopActions[loopIndex];
             loopIndex = (loopIndex + 1)  % loopActions.length;
-            return a;
+        } else if (!actions.isEmpty()) {
+            a = actions.poll();
+        } else if (action != null) {
+            a = action;
         }
-        if (!actions.isEmpty()) {
-            return actions.poll();
+        if (a instanceof Call && ((Call) a).getAmount() < gameState.getCurrentBet()) {
+            a = new Fold();
         }
-        if (action != null) {
-            return action;
-        }
-        return new Fold();
+        return a;
     }
 
     public void setAction(Action action) {
