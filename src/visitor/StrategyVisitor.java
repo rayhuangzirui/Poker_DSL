@@ -6,7 +6,9 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.condition.CompositeCondition;
 import libs.*;
+import player.Player;
 import strategy.StrategyContext;
 
 import java.util.List;
@@ -49,12 +51,25 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(IfConditional ifConditional, StrategyContext context) {
+        if (checkCondition(ifConditional.getConditions(), context.gameState, context.player)) {
+            return ifConditional.getActions().accept(this, context);
+        }
+
         return null;
     }
 
     @Override
     public Action visit(ElseIfConditional elseIfConditional, StrategyContext context) {
+        if (checkCondition(elseIfConditional.getConditions(), context.gameState, context.player)) {
+            return elseIfConditional.getActions().accept(this, context);
+        }
+
         return null;
+    }
+
+    private Boolean checkCondition(CompositeCondition compositeCondition, GameState gameState, Player player) {
+        // TODO
+        return true;
     }
 
     @Override
@@ -64,15 +79,21 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(CompositeAction compositeAction, StrategyContext context) {
-       for (ActionNode actionNode : compositeAction.getActions()) {
-            Action action = actionNode.accept(this, context);
-            if (action != null) {
-                return action;
-            }
-        }
+        Action action = getAction(compositeAction, context);
+        if (action != null) return action;
 
-       // If no valid action is in this CompositeAction, return a fold as default action
+        // If no valid action is in this CompositeAction, return a fold as default action
        return new Fold();
+    }
+
+    private Action getAction(CompositeAction compositeAction, StrategyContext context) {
+        for (ActionNode actionNode : compositeAction.getActions()) {
+             Action action = actionNode.accept(this, context);
+             if (action != null) {
+                 return action;
+             }
+         }
+        return null;
     }
 
     /**
