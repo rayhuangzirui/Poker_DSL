@@ -125,9 +125,11 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(ActionNode a, T param) {
+
         if (a.getCreateStrategy() != null) {
             a.getCreateStrategy().accept(this, param);
         }
+
         return null;
     }
 

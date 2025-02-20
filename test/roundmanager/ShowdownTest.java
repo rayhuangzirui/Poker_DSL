@@ -143,6 +143,15 @@ public class ShowdownTest extends RoundManagerTest {
     }
 
     @Test
+    void testTiedPair() throws Exception {
+        testShowdown(
+                Card.MakeCards("AH 3D 5C 7S 8C"),
+                Card.MakeCards("AD QC AC KD"),
+                1
+        );
+    }
+
+    @Test
     void test4Pair() throws Exception {
         testShowdown(
                 Card.MakeCards("AH 3D 5C 7S 8C"),
@@ -215,6 +224,15 @@ public class ShowdownTest extends RoundManagerTest {
     }
 
     @Test
+    void testStraights2() throws Exception {
+        testShowdown(
+                Card.MakeCards("AH 2D 3C 4S 9C"),
+                Card.MakeCards("4C 5S 5D 6S"),
+                1
+        );
+    }
+
+    @Test
     void testFlushStraight() throws Exception {
         testShowdown(
                 Card.MakeCards("AC 3H 5C 7H 8H"),
@@ -236,7 +254,7 @@ public class ShowdownTest extends RoundManagerTest {
     void testFlushFullHouse() throws Exception {
         testShowdown(
                 Card.MakeCards("AH 3H 5C 8S 8H"),
-                Card.MakeCards("KH QH 8H 5H"),
+                Card.MakeCards("KH QH 8D 5H"),
                 1
         );
     }
@@ -245,7 +263,7 @@ public class ShowdownTest extends RoundManagerTest {
     void testFullHouses() throws Exception {
         testShowdown(
                 Card.MakeCards("AH 3H 5C 8S 8H"),
-                Card.MakeCards("AC AS 8H 5H"),
+                Card.MakeCards("AC AS 8D 5H"),
                 0
         );
     }
@@ -281,7 +299,7 @@ public class ShowdownTest extends RoundManagerTest {
     void testFullHouseStraightFlush() throws Exception {
         testShowdown(
                 Card.MakeCards("AS 3S 5S 8C 8S"),
-                Card.MakeCards("2S 4S 8S 5S"),
+                Card.MakeCards("2S 4S 8D 5H"),
                 0
         );
     }
@@ -291,6 +309,24 @@ public class ShowdownTest extends RoundManagerTest {
         testShowdown(
                 Card.MakeCards("AC 4C 5H 8S 8C"),
                 Card.MakeCards("2C 3C 6C 7C"),
+                1
+        );
+    }
+
+    @Test
+    void testStraightFlush() throws Exception {
+        testShowdown(
+                Card.MakeCards("4C 5C 8D 8C 8S"),
+                Card.MakeCards("5D 5S 6C 7C"),
+                1
+        );
+    }
+
+    @Test
+    void testStraightFlush2() throws Exception {
+        testShowdown(
+                Card.MakeCards("5H 7D 7C 8C 9C"),
+                Card.MakeCards("5D 5S 5C 6C"),
                 1
         );
     }
@@ -316,8 +352,8 @@ public class ShowdownTest extends RoundManagerTest {
     @Test
     void testStraightWrapAround() throws Exception {
         testShowdown(
-                Card.MakeCards("AD 2C 8D QH KS"),
-                Card.MakeCards("3H 4C 10C JH 8S 4D"),
+                Card.MakeCards("AD 2C 8D 9H KS"),
+                Card.MakeCards("3H 4C JH QH 10S 9D"),
                 2
         );
     }
@@ -325,7 +361,7 @@ public class ShowdownTest extends RoundManagerTest {
     @Test
     void testPocketPair() throws Exception {
         testShowdown(
-                Card.MakeCards("AD 2C 8D QH KS"),
+                Card.MakeCards("AD 2C 8D 9H KS"),
                 Card.MakeCards("3H 4C 10C JH 4S 4D"),
                 2
         );

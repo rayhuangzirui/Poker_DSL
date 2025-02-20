@@ -20,6 +20,7 @@ public class GameStateBuilder {
     Street street;
     int winnerIndex;
     Action[] actions;
+    Deck deck;
 
     public IPlayer[] getPlayers() {
         return players;
@@ -133,6 +134,14 @@ public class GameStateBuilder {
         this.currentBet = currentBet;
     }
 
+    public Deck getDeck() {
+        return deck;
+    }
+
+    public void setDeck(Deck deck) {
+        this.deck = deck;
+    }
+
     public GameState build() throws InvalidGameStateException {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
@@ -150,6 +159,7 @@ public class GameStateBuilder {
         gs.setStreet(Objects.requireNonNullElseGet(getStreet(), () -> Street.PRE_FLOP));
         gs.setActions(getActions());
         gs.setCurrentBet(getCurrentBet());
+        gs.setDeck(Objects.requireNonNullElseGet(getDeck(), () -> Deck.MakeDeckWithoutCards(getHoleCards(), getFlop(), new Card[]{getTurn()}, new Card[]{getRiver()})));
         if (!GameState.Validate(gs)) {
             throw new InvalidGameStateException(gs);
         }

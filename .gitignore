@@ -1,5 +1,8 @@
 gen/*
 out/*
-.idea/*
-*.iml
 output.html
+
+.idea/
+*.iml
+*.ipr
+*.iws

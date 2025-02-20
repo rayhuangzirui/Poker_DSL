@@ -23,7 +23,7 @@ public enum Suit {
             case "C" -> C;
             case "H" -> H;
             case "S" -> S;
-            default -> null;
+            default -> throw new IllegalArgumentException("Unknown suit provided: " + s);
         };
     }
 
