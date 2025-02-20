@@ -23,6 +23,12 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      */
     @Override
     public Action visit(CreateStrategy root, StrategyContext context) {
+        // check if the root is an action instead of conditional
+        if (root.getCompositeAction() != null) {
+            return root.getCompositeAction().accept(this, context);
+        }
+
+
         Action i = root.getIfConditional().accept(this, context);
         if ( i != null) {
             return i;
