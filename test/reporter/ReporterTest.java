@@ -307,6 +307,16 @@ public class ReporterTest {
 
         String result = reporter.reportSimulateGame(initialGameState, states);
 
+        // average gains/losses
+        // P1: (+50-30+40-60)/4 = 0
+        // P2: (-50+30-40+60)/4 = 0
+        assertTrue(result.contains("Average gain/loss:"));
+        assertTrue(result.contains("Player 1: 16.0"));
+        assertTrue(result.contains("Player 2: 6.0"));
+        assertTrue(result.contains("Player 3: -9.0"));
+        assertTrue(result.contains("Player 4: 1.0"));
+        assertTrue(result.contains("Player 5: -14.0"));
+
         // win rates
         assertTrue(result.contains("Win rate:"));
         assertTrue(result.contains("Player 1: 0.2"));
