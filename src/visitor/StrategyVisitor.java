@@ -82,7 +82,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      * Visit the ActionNode and return the action that should be taken
      * @param actionNode the ActionNode to visit
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
-     * @return the valid actual action that takes with actual amount. Or null if the action is invalid
+     * @return the valid action that takes Or null if the action is invalid
      */
     @Override
     public Action visit(ActionNode actionNode, StrategyContext context) {
@@ -93,9 +93,13 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
             return new Fold();
         }
 
-        // If it represents an Action, assemble the action and return the actual action from the context
+        // If it represents an Action, assemble the action and return the action from the context
         Action action = assmbleAction(actionNode);
-        return actualAction(action, context);
+        if (isActionValid(action, context)) {
+            return action;
+        }
+
+        return null;
     }
 
     /**
@@ -104,9 +108,9 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
      * @return the actual action that should be taken with the actual amount, or null if the action is invalid
      */
-    private Action actualAction(Action action, StrategyContext context) {
+    private Boolean isActionValid(Action action, StrategyContext context) {
         // TODO
-        return new Fold();
+        return true;
     }
 
     /**
