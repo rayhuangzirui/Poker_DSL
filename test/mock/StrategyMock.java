@@ -11,7 +11,9 @@ import java.util.HashMap;
 public class StrategyMock implements IStrategy {
 
     @Override
+
     public Action decideAction(GameState gm, Player player) {
+
         return new Fold();
     }
 }
