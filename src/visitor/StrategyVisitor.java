@@ -89,7 +89,8 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
         if (actionNode.getActionName().equalsIgnoreCase("use")) {
-            return actionNode.getCreateStrategy().accept(this, context);
+            // TODO Calvin, Matthew commented this out to get tests to run
+//            return actionNode.getCreateStrategy().accept(this, context);
         }
 
         // If it represents an Action, assemble the action and return the actual action from the context
