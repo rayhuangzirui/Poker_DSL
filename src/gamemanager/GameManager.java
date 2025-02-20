@@ -1,7 +1,6 @@
 package gamemanager;
 
-import libs.GameState;
-import libs.Street;
+import libs.*;
 import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import roundmanager.RoundManager;
@@ -65,6 +64,7 @@ public class GameManager implements IGameManager {
             throw new InvalidGameStateException(null, "GameState can not be null");
         }
         while (!shouldEndGame()) {
+            setGameState(prepareForNewHand(getGameState()));
             setGameState(this.playHand());
         }
         return getGameState();
@@ -77,12 +77,29 @@ public class GameManager implements IGameManager {
                 nPlayersWithMoney++;
             }
         }
-        if (maxPlayers <= nPlayersWithMoney || nPlayersWithMoney == 1) {
+        if ((maxPlayers > 0 && maxPlayers <= nPlayersWithMoney) || nPlayersWithMoney == 1) {
             return true;
         }
-        if (maxHands <= nHands) {
+        if (maxHands > 0 && maxHands <= nHands) {
             return true;
         }
         return false;
+    }
+
+    private GameState prepareForNewHand(GameState gs) throws InvalidGameStateException {
+        gs.setStreet(Street.PRE_FLOP);
+        gs.setFolded(new boolean[gs.getFolded().length]);
+        gs.setHoleCards(new Card[gs.getHoleCards().length]);
+        gs.setFlop(new Card[3]);
+        gs.setTurn(null);
+        gs.setRiver(null);
+        Deck d = new Deck();
+        d.shuffle();
+        gs.setDeck(d);
+
+        gs.setCurrentBet(0);
+        gs.setPot(0);
+
+        return gs;
     }
 }

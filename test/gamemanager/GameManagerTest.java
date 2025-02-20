@@ -211,4 +211,29 @@ public class GameManagerTest {
 
         CompareGameStatesNoCards(gsExpected, gsFinal);
     }
+
+
+
+    @Test
+    void testSimpleGame() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Bet(10));
+        p2.setLoopActions(new Action[] {
+                new Call(10),
+                new Fold()
+        });
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playGame();
+
+        gsBuilder.setPot(30);
+        gsBuilder.setCurrentBet(10);
+        gsBuilder.setBalances(new float[]{300, 0});
+        gsBuilder.setFolded(new boolean[]{false, true});
+        gsBuilder.setWinnerIndex(0);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
 }

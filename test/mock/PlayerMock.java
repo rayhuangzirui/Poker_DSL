@@ -13,6 +13,8 @@ import java.util.Queue;
 public class PlayerMock implements IPlayer {
     Action action;
     Queue<Action> actions;
+    Action[] loopActions;
+    int loopIndex;
 
     public PlayerMock() {
         this.actions = new LinkedList<>();
@@ -44,7 +46,12 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
-    public Action decideAction(GameState gameState, int playerIndex) {
+    public Action decideAction(GameState gameState, List<IStrategy> referencedStrategies) {
+        if (loopActions != null) {
+            Action a = loopActions[loopIndex];
+            loopIndex = (loopIndex + 1)  % loopActions.length;
+            return a;
+        }
         if (!actions.isEmpty()) {
             return actions.poll();
         }
@@ -60,5 +67,9 @@ public class PlayerMock implements IPlayer {
 
     public void pushActions(Action[] actions) {
         this.actions.addAll(List.of(actions));
+    }
+
+    public void setLoopActions(Action[] loopActions) {
+        this.loopActions = loopActions;
     }
 }
