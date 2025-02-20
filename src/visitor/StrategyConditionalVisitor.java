@@ -1,17 +1,19 @@
 package visitor;
 
+import ast.createPlayer.Attribute;
 import ast.createStrategy.condition.CompositeCondition;
 import ast.createStrategy.condition.CompositeCondition.LogicalOperator;
 import ast.createStrategy.condition.Condition;
 import ast.createStrategy.condition.Operator;
-import strategy.StrategyContext;
+import libs.GameState;
+import player.Player;
 
+public class StrategyConditionalVisitor extends PokerBaseVisitor<StrategyConditionalVisitor.ConditionContext, Boolean> {
 
-
-public class StrategyConditionalVisitor extends PokerBaseVisitor<StrategyContext, Boolean> {
+    public record ConditionContext(Attribute attribute, int value, Player player, GameState gameState) {}
 
     @Override
-    public Boolean visit(CompositeCondition conditions, StrategyContext context) {
+    public Boolean visit(CompositeCondition conditions, ConditionContext context) {
         LogicalOperator operator = conditions.getLogicalOperator();
         if (operator == null) {
             return conditions.getLeft().accept(this, context);
@@ -22,11 +24,13 @@ public class StrategyConditionalVisitor extends PokerBaseVisitor<StrategyContext
         }
     }
 
+
+
     @Override
-    public Boolean visit(Condition condition, StrategyContext context) {
-        // TODO
+    public Boolean visit(Condition condition, ConditionContext context) {
         Operator operator = condition.getOperator();
         return true;
     }
+
 
 }

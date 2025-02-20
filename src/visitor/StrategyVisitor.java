@@ -9,11 +9,12 @@ import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.CompositeCondition;
 import libs.*;
 import player.Player;
-import strategy.StrategyContext;
+import strategy.IStrategy;
 
 import java.util.List;
 
-public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
+public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyContext, Action> {
+    public record StrategyContext (GameState gameState, Player player, List<IStrategy> referencedStrategies) {}
 
     /**
      * Visit the CreateStrategy node and return the action that should be taken
@@ -75,7 +76,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
         StrategyConditionalVisitor conditionalVisitor = new StrategyConditionalVisitor();
-        return compositeCondition.accept(conditionalVisitor, context);
+        return compositeCondition.accept(conditionalVisitor, new StrategyConditionalVisitor.ConditionContext(null, 0, context.player(), context.gameState()));
     }
 
     @Override
@@ -157,6 +158,4 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
         return new Fold();
     }
-
-
 }
