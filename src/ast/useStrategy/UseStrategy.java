@@ -1,34 +1,23 @@
 package ast.useStrategy;
 
 import ast.Statement;
-import ast.createPlayer.CreatePlayer;
-import ast.createStrategy.CreateStrategy;
-import player.Player;
 import visitor.PokerVisitor;
 
 public class UseStrategy extends Statement {
-    private final CreatePlayer Player;
-    private final CreateStrategy Strategy;
+    private final String playerName;
+    private final String strategyName;
 
-    public UseStrategy(CreatePlayer Player, CreateStrategy Strategy) {
-        this.Player = Player;
-        this.Strategy = Strategy;
-    }
-
-    public CreatePlayer getCreatePlayer() {
-        return Player;
-    }
-
-    public CreateStrategy getCreateStrategy() {
-        return Strategy;
+    public UseStrategy(String playerName, String strategyName) {
+        this.playerName = playerName;
+        this.strategyName = strategyName;
     }
 
     public String getPlayerName() {
-        return Player.getName();
+        return playerName;
     }
 
     public String getStrategyName() {
-        return Strategy.getStrategyName();
+        return strategyName;
     }
 
     @Override

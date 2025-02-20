@@ -125,9 +125,6 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(ActionNode a, T param) {
-        if (a.getCreateStrategy() != null) {
-            a.getCreateStrategy().accept(this, param);
-        }
         return null;
     }
 
@@ -141,9 +138,6 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(CreateGame createGame, T param) {
-        for (CreatePlayer cp : createGame.getPlayerNames()) {
-            cp.accept(this, param);
-        }
         return null;
     }
 
@@ -186,20 +180,16 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(UseStrategy useStrategy, T param) {
-        useStrategy.getCreateStrategy().accept(this, param);
-        useStrategy.getCreatePlayer().accept(this, param);
         return null;
     }
 
     @Override
     public U visit(SimulateHands simulateHands, T param) {
-        simulateHands.getCreateHand().accept(this, param);
         return null;
     }
 
     @Override
     public U visit(SimulateGames simulateGames, T param) {
-        simulateGames.getCreateGame().accept(this, param);
         for (EndCondition e : simulateGames.getEndConditions()) {
             e.accept(this, param);
         }

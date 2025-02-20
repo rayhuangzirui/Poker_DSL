@@ -7,28 +7,28 @@ import visitor.PokerVisitor;
 public class ActionNode extends Node {
     private final String actionName;
     private final int value;
-    private final CreateStrategy createStrategy;
+    private final String strategyName;
     private final String Any = "any";
 
-    // Constructor for Bet and Call with a number
+    // Constructor for Bet and Call with a number, -1 for any
     public ActionNode(String actionName, int value) {
         this.actionName = actionName;
         this.value = value;
-        this.createStrategy = null;
+        this.strategyName = null;
     }
 
-    // For Fold and Call any
+    // For Fold
     public ActionNode(String actionName) {
         this.actionName = actionName;
         this.value = 0;
-        this.createStrategy = null;
+        this.strategyName = null;
     }
 
     // For USE Strategy
-    public ActionNode(String actionName, CreateStrategy createStrategy) {
+    public ActionNode(String actionName, String strategyName) {
         this.actionName = actionName; // USE
         this.value = 0;
-        this.createStrategy = createStrategy;
+        this.strategyName = strategyName;
     }
 
     public String getActionName() {
@@ -39,13 +39,13 @@ public class ActionNode extends Node {
         return value;
     }
 
-    public CreateStrategy getCreateStrategy() {
-        return createStrategy;
+    public String getStrategyName() {
+        return strategyName;
     }
 
     // Call any, action name is Call and value is any
     public boolean isAny() {
-        return actionName.equals("Call") && value == 0;
+        return actionName.equals("Call") && value == -1;
     }
 
     @Override

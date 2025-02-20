@@ -1,24 +1,19 @@
 package ast.simulateHand;
 
 import ast.Statement;
-import ast.createHand.CreateHand;
 import visitor.PokerVisitor;
 
 public class SimulateHands extends Statement {
-    private final CreateHand createHand;
+    private final String handName;
     private final int numHands;
 
-    public SimulateHands(CreateHand createHand, int numHands) {
-        this.createHand = createHand;
+    public SimulateHands(String handName, int numHands) {
+        this.handName = handName;
         this.numHands = numHands;
     }
 
-    public CreateHand getCreateHand() {
-        return createHand;
-    }
-
     public String getHandName() {
-        return createHand.getHandName();
+        return handName;
     }
 
     public int getNumHands() {

@@ -8,10 +8,10 @@ import java.util.List;
 
 public class CreateGame extends Node {
     private final String GameName;
-    private final List<CreatePlayer> playerNames;
+    private final List<String> playerNames;
     private final List<Integer> playerBalances;
 
-    public CreateGame(String GameName, List<CreatePlayer> playerNames, List<Integer> playerBalances) {
+    public CreateGame(String GameName, List<String> playerNames, List<Integer> playerBalances) {
         this.GameName = GameName;
         this.playerNames = playerNames;
         this.playerBalances = playerBalances;
@@ -21,7 +21,7 @@ public class CreateGame extends Node {
         return GameName;
     }
 
-    public List<CreatePlayer> getPlayerNames() {
+    public List<String> getPlayerNames() {
         return playerNames;
     }
 
