@@ -52,7 +52,7 @@ public class Player implements IPlayer {
         }
 
 
-        return strategy.decideAction(gameState, this, referencedStrategies);
+        return strategy.decideAction(gameState, this);
 
     }
 }

@@ -14,7 +14,7 @@ import strategy.IStrategy;
 import java.util.List;
 
 public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyContext, Action> {
-    public record StrategyContext (GameState gameState, Player player, List<IStrategy> referencedStrategies) {}
+    public record StrategyContext (GameState gameState, Player player) {}
 
     /**
      * Visit the CreateStrategy node and return the action that should be taken
