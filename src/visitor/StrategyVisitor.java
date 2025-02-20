@@ -6,10 +6,7 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
-import libs.Action;
-import libs.Bet;
-import libs.Call;
-import libs.Fold;
+import libs.*;
 import strategy.StrategyContext;
 
 import java.util.List;
@@ -125,9 +122,10 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
         int value = actionNode.getValue();
         if (name.equalsIgnoreCase("call")) {
             return new Call(value);
-        }
-        if (name.equalsIgnoreCase("bet")) {
+        }else if (name.equalsIgnoreCase("bet")) {
             return new Bet(value);
+        }else if (name.equalsIgnoreCase("allin")) {
+            return new AllIn(0);
         }
 
         return new Fold();
