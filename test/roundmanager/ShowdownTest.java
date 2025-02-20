@@ -7,6 +7,7 @@ import libs.exceptions.InvalidGameStateException;
 import org.junit.jupiter.api.Test;
 import player.IPlayer;
 import mock.PlayerMock;
+import static testutils.TestUtils.*;
 
 import java.util.Arrays;
 
@@ -62,7 +63,7 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setBalances(balances.clone());
         GameState gsExpected = gsBuilder.build();
 
-        compareGameStates(gsExpected, gsFinal);
+        CompareGameStates(gsExpected, gsFinal);
     }
 
     @Test
@@ -85,7 +86,7 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
 
         GameState gsExpected = gsBuilder.build();
-        compareGameStates(gsExpected, gsFinal);
+        CompareGameStates(gsExpected, gsFinal);
     }
 
     @Test
@@ -112,7 +113,7 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
 
         GameState gsExpected = gsBuilder.build();
-        compareGameStates(gsExpected, gsFinal);
+        CompareGameStates(gsExpected, gsFinal);
     }
 
     @Test
