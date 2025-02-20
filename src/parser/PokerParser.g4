@@ -8,23 +8,24 @@ program : (statement)* EOF;
 statement: createPlayer | createStrategy |
             createGame | createHand |
             report | useStrategy |
-            simulateHands | simulateGames |
-            blockStatement;
+            simulateHands | simulateGames;
 // Create Player
 createPlayer: CREATE_PLAYER playerName STMT_OPEN STMT_NEWLINE* defineAttribute* STMT_CLOSE STMT_NEWLINE*;
 defineAttribute: attribute COLON NUMBER COMMA STMT_NEWLINE*;
 
 // Create Strategy
-createStrategy: CREATE_STRATEGY strategyName blockStatement?;
-blockStatement: STMT_OPEN ifConditional elseIfConditional* elseStatement STMT_CLOSE;
-ifConditional: IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
-elseIfConditional: ELSE_IF OPEN_PAREN condition (OR_ | AND_ condition)? CLOSE_PAREN actionBlock;
-elseStatement: ELSE actionBlock;
-actionBlock: OPEN_BRACE action (OR_ action)* CLOSE_BRACE;
+createStrategy: CREATE_STRATEGY strategyName STMT_OPEN blockStatement? compositeAction? STMT_CLOSE STMT_NEWLINE*;
+blockStatement: ifConditional elseIfConditional* elseStatement;
+ifConditional: IF OPEN_PAREN compositeCondition CLOSE_PAREN OPEN_BRACE compositeAction CLOSE_BRACE;
+compositeCondition: condition (logicalOperator condition)?;
+elseIfConditional: ELSE_IF OPEN_PAREN compositeCondition CLOSE_PAREN OPEN_BRACE compositeAction CLOSE_BRACE;
+elseStatement: ELSE OPEN_BRACE compositeAction CLOSE_BRACE;
+compositeAction: action (OR_ action)*;
 condition: attribute operator NUMBER;
 attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement
 action: FOLD | BET NUMBER | CALL (NUMBER | ANY_) | USE strategyName;
 operator: GT | LT | GTE | LTE | EQ | NEQ;
+logicalOperator: OR_ | AND_;
 
 // Create Game
 createGame: CREATE_GAME gameName STMT_OPEN gameConfig STMT_CLOSE; // CREATE GAME <game name> {<block>}

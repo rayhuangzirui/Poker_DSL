@@ -18,6 +18,15 @@ public class CompositeAction extends ActionNode {
         this.operator = operator;
     }
 
+
+    // only one action
+    public CompositeAction(ActionNode action) {
+        super(null);
+        this.actions = List.of(action);
+        this.operator = null;
+    }
+
+
     public List<ActionNode> getActions() {
         return actions;
     }
