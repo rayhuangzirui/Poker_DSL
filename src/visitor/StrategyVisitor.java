@@ -30,7 +30,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
 
         Action i = root.getIfConditional().accept(this, context);
-        if ( i != null) {
+        if (i != null) {
             return i;
         }
 
@@ -57,7 +57,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(IfConditional ifConditional, StrategyContext context) {
-        if (checkCondition(ifConditional.getConditions(), context.gameState, context.player)) {
+        if (checkCondition(ifConditional.getConditions(), context)) {
             return ifConditional.getActions().accept(this, context);
         }
 
@@ -66,16 +66,16 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(ElseIfConditional elseIfConditional, StrategyContext context) {
-        if (checkCondition(elseIfConditional.getConditions(), context.gameState, context.player)) {
+        if (checkCondition(elseIfConditional.getConditions(), context)) {
             return elseIfConditional.getActions().accept(this, context);
         }
 
         return null;
     }
 
-    private Boolean checkCondition(CompositeCondition compositeCondition, GameState gameState, Player player) {
-        // TODO
-        return true;
+    private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
+        StrategyConditionalVisitor conditionalVisitor = new StrategyConditionalVisitor();
+        return compositeCondition.accept(conditionalVisitor, context);
     }
 
     @Override
