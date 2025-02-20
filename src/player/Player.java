@@ -8,6 +8,7 @@ import strategy.IStrategy;
 import visitor.PlayerVisitor;
 
 import java.util.HashMap;
+import java.util.List;
 
 public class Player implements IPlayer {
     public IStrategy strategy = null;
@@ -45,13 +46,13 @@ public class Player implements IPlayer {
     }
 
     @Override
-    public Action decideAction(GameState gameState) throws NoStrategyException {
+    public Action decideAction(GameState gameState, List<IStrategy>referencedStrategies) throws NoStrategyException {
         if (strategy == null) {
             throw new NoStrategyException("Strategy not assigned before being called");
         }
 
 
-        return strategy.decideAction(gameState, this);
+        return strategy.decideAction(gameState, this, referencedStrategies);
 
     }
 }
