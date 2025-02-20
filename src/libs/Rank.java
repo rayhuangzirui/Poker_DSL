@@ -38,7 +38,11 @@ public enum Rank {
     }
 
     static Rank fromSymbol(String symbol) {
-        return SYMBOL_TO_RANK.get(symbol.toUpperCase());
+        Rank ret = SYMBOL_TO_RANK.get(symbol.toUpperCase());
+        if (ret == null) {
+            throw new IllegalArgumentException("Unknown rank provided: " + symbol);
+        }
+        return ret;
     }
 
     public int getValue() {

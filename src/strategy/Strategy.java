@@ -1,19 +1,29 @@
 package strategy;
 
-import ast.PlayerStrategy;
+
+
+import ast.createStrategy.CreateStrategy;
+
 import libs.Action;
 import libs.GameState;
+import player.Player;
+import visitor.StrategyVisitor;
+
 
 public class Strategy implements IStrategy {
-    PlayerStrategy playerStrategy;
+    CreateStrategy ast;
+    String name;
 
-    public Strategy(PlayerStrategy playerStrategy) {
-        this.playerStrategy = playerStrategy;
+    public Strategy(CreateStrategy ast) {
+        this.ast = ast;
+        this.name = ast.getStrategyName();
     }
 
     @Override
-    public Action decideAction(GameState gm) {
-        // TODO
-        return null;
+    public Action decideAction(GameState gm, Player player) {
+        StrategyVisitor visitor = new StrategyVisitor();
+        StrategyContext context = new StrategyContext(gm,player);
+        return visitor.visit(ast,context);
+
     }
 }
