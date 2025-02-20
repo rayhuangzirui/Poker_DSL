@@ -7,6 +7,8 @@ import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
 import libs.Action;
+import libs.Bet;
+import libs.Call;
 import libs.Fold;
 import strategy.StrategyContext;
 
@@ -90,7 +92,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
             return actionNode.getCreateStrategy().accept(this, context);
         }
 
-        // If it represents an Action, assemble the action and check if it is valid
+        // If it represents an Action, assemble the action and return the actual action from the context
         Action action = assmbleAction(actionNode);
         return actualAction(action, context);
     }
@@ -110,11 +112,20 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      * Assemble the action represented by the ActionNode
      * @param actionNode the ActionNode to assemble the action from.
      *                   Require that the actionNode is not USE Strategy type (see ActionNode.java)
-     * @return the assembled Action
+     *                   Assumes the ActionNode represent a valid action of either Call, Bet or Fold
+     * @return the assembled Action.
      */
     private Action assmbleAction(ActionNode actionNode) {
+        String name = actionNode.getActionName();
+        int value = actionNode.getValue();
+        if (name.equalsIgnoreCase("call")) {
+            return new Call(value);
+        }
+        if (name.equalsIgnoreCase("bet")) {
+            return new Bet(value);
+        }
 
-        return null;
+        return new Fold();
     }
 
 
