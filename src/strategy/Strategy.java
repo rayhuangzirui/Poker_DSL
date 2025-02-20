@@ -5,8 +5,7 @@ import ast.createStrategy.CreateStrategy;
 import libs.Action;
 import libs.GameState;
 import player.Player;
-
-import java.util.HashMap;
+import visitor.StrategyVisitor;
 
 public class Strategy implements IStrategy {
     CreateStrategy ast;
@@ -17,6 +16,8 @@ public class Strategy implements IStrategy {
 
     @Override
     public Action decideAction(GameState gm, Player player) {
-        return null;
+        StrategyVisitor visitor = new StrategyVisitor();
+        StrategyContext context = new StrategyContext(gm,player);
+        return visitor.visit(ast,context);
     }
 }

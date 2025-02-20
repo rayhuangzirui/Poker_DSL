@@ -1,7 +1,8 @@
 package visitor;
 
-import player.Player;
+import libs.Action;
+import strategy.StrategyContext;
 
-public class StrategyVisitor extends PokerBaseVisitor<Player, Void> {
+public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
 }
