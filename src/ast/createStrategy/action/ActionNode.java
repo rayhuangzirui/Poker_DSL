@@ -4,28 +4,28 @@ import ast.createStrategy.CreateStrategy;
 import ast.Node;
 import visitor.PokerVisitor;
 
-public class Action extends Node {
+public class ActionNode extends Node {
     private final String actionName;
     private final int value;
     private final CreateStrategy createStrategy;
     private final String Any = "any";
 
     // Constructor for Bet and Call with a number
-    public Action(String actionName, int value) {
+    public ActionNode(String actionName, int value) {
         this.actionName = actionName;
         this.value = value;
         this.createStrategy = null;
     }
 
     // For Fold and Call any
-    public Action(String actionName) {
+    public ActionNode(String actionName) {
         this.actionName = actionName;
         this.value = 0;
         this.createStrategy = null;
     }
 
     // For USE Strategy
-    public Action(String actionName, CreateStrategy createStrategy) {
+    public ActionNode(String actionName, CreateStrategy createStrategy) {
         this.actionName = actionName; // USE
         this.value = 0;
         this.createStrategy = createStrategy;

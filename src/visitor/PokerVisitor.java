@@ -7,7 +7,7 @@ import ast.createHand.handConfig.*;
 import ast.createPlayer.Attribute;
 import ast.createPlayer.CreatePlayer;
 import ast.createStrategy.*;
-import ast.createStrategy.action.Action;
+import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
@@ -32,7 +32,7 @@ public interface PokerVisitor<T,U> {
     U visit(EQ eq, T param);
     U visit(NEQ neq, T param);
     U visit(CompositeCondition cc, T param);
-    U visit(Action a, T param);
+    U visit(ActionNode a, T param);
     U visit(CompositeAction ca, T param);
     U visit(CreateGame createGame, T param);
     U visit(Hand hand, T param);
