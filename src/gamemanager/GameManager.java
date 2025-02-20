@@ -28,6 +28,7 @@ public class GameManager implements IGameManager {
 
     public void setGameState(GameState gameState) {
         this.gameState = gameState;
+        this.nHands = 0;
     }
 
     public int getMaxPlayers() {

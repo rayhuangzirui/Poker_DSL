@@ -28,7 +28,7 @@ public class GameManagerTest {
     }
 
     @Test
-    void testSimpleHand() throws InvalidGameStateException, InvalidActionException {
+    void testSimpleFold() throws InvalidGameStateException, InvalidActionException {
         p1.setAction(new Bet(10));
         p2.pushActions(new Action[] {
                 new Call(10),
@@ -46,6 +46,166 @@ public class GameManagerTest {
         gsBuilder.setBalances(new float[]{130, 170});
         gsBuilder.setFolded(new boolean[]{false, true});
         gsBuilder.setWinnerIndex(0);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void testSimpleShowdown() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Bet(10));
+        p2.setAction(new Call(10));
+        gsBuilder.setHoleCards(Card.MakeCards("2D 2S AH AC"));
+        gsBuilder.setFlop(Card.MakeCards("QD KS JH"));
+        gsBuilder.setTurn(new Card("5H"));
+        gsBuilder.setRiver(new Card("6C"));
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playHand();
+
+        gsBuilder.setPot(80);
+        gsBuilder.setCurrentBet(10);
+        gsBuilder.setBalances(new float[]{60, 240});
+        gsBuilder.setFolded(new boolean[]{false, false});
+        gsBuilder.setWinnerIndex(1);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void test3PlayerShowdown() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Call(30));
+        p2.setAction(new Bet(20));
+        PlayerMock p3 = new PlayerMock();
+        p3.setAction(new Call(20));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
+        gsBuilder.setHoleCards(Card.MakeCards("3S 4C 2D 2S AH AC"));
+        gsBuilder.setFlop(Card.MakeCards("QD KS JH"));
+        gsBuilder.setTurn(new Card("5H"));
+        gsBuilder.setRiver(new Card("6C"));
+        gsBuilder.setBalances(new float[]{100, 200, 300});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playHand();
+
+        gsBuilder.setPot(240);
+        gsBuilder.setCurrentBet(20);
+        gsBuilder.setBalances(new float[]{20, 120, 460});
+        gsBuilder.setFolded(new boolean[]{false, false, false});
+        gsBuilder.setWinnerIndex(2);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void test4PlayerFoldShowdown() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.pushActions(new Action[] {
+                new Bet(10),
+                new Bet(20),
+                new Bet(30),
+                new Bet(10),
+                new Call(50)
+        });
+        p2.pushActions(new Action[] {
+                new Call(10),
+                new Call(20),
+                new Call(20)
+        });
+        p3.pushActions(new Action[] {
+                new Call(10),
+                new Call(20),
+                new Call(30),
+                new Bet(50)
+        });
+        p4.setAction(new Call(40));
+
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setHoleCards(Card.MakeCards("AS AD 2S 2D 3C 3H 4H 4S"));
+        gsBuilder.setFlop(Card.MakeCards("3D 3S JH"));
+        gsBuilder.setTurn(new Card("5H"));
+        gsBuilder.setRiver(new Card("6C"));
+        gsBuilder.setBalances(new float[]{110, 200, 300, 400});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playHand();
+
+        gsBuilder.setPot(310);
+        gsBuilder.setCurrentBet(50);
+        gsBuilder.setBalances(new float[]{0, 170, 500, 340});
+        gsBuilder.setFolded(new boolean[]{false, true, false, true});
+        gsBuilder.setWinnerIndex(2);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void test4PlayerShowdown() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.pushActions(new Action[] {
+                new Bet(10),
+
+                new Call(20),
+                new Call(20),
+
+                new Call(30),
+                new Call(35),
+
+                new Call(40),
+                new Call(40),
+        });
+        p2.pushActions(new Action[] {
+                new Call(10),
+
+                new Bet(20),
+
+                new Bet(35),
+
+                new Call(40),
+                new Call(40),
+        });
+        p3.pushActions(new Action[] {
+                new Call(10),
+
+                new Call(20),
+
+                new Call(35),
+
+                new Bet(40)
+        });
+        p4.setAction(new Call(100));
+
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setHoleCards(Card.MakeCards("AS AD 4C 5C 6H 7H 4H 5H"));
+        gsBuilder.setFlop(Card.MakeCards("AH 2H 3H"));
+        gsBuilder.setTurn(new Card("KH"));
+        gsBuilder.setRiver(new Card("QD"));
+        gsBuilder.setBalances(new float[]{105, 205, 305, 405});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playHand();
+
+        gsBuilder.setPot(105*4);
+        gsBuilder.setCurrentBet(40);
+        gsBuilder.setBalances(new float[]{0, 100, 200, 720});
+        gsBuilder.setFolded(new boolean[]{false, false, false, false});
+        gsBuilder.setWinnerIndex(3);
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
