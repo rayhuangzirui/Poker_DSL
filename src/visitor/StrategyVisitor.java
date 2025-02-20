@@ -2,6 +2,7 @@ package visitor;
 
 import ast.createStrategy.CreateStrategy;
 import ast.createStrategy.ElseIfConditional;
+import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.condition.CompositeCondition;
 import libs.Action;
@@ -34,9 +35,18 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(IfConditional ifConditional, StrategyContext context) {
-        CompositeCondition conditions = ifConditional.getConditions();
-
         return null;
     }
+
+    @Override
+    public Action visit(ElseIfConditional elseIfConditional, StrategyContext context) {
+        return null;
+    }
+
+    @Override
+    public Action visit(ElseStatement elseStatement, StrategyContext context) {
+        return null;
+    }
+
 
 }
