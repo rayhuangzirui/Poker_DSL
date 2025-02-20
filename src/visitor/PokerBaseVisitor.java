@@ -9,7 +9,7 @@ import ast.createStrategy.CreateStrategy;
 import ast.createStrategy.ElseIfConditional;
 import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
-import ast.createStrategy.action.Action;
+import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
@@ -95,7 +95,7 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
     }
 
     @Override
-    public U visit(Action a, T param) {
+    public U visit(ActionNode a, T param) {
         return null;
     }
 
