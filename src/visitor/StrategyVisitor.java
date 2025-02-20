@@ -75,8 +75,8 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
     }
 
     private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
-        StrategyConditionalVisitor conditionalVisitor = new StrategyConditionalVisitor();
-        return compositeCondition.accept(conditionalVisitor, new StrategyConditionalVisitor.ConditionContext(null, 0, context.player(), context.gameState()));
+        StrategyConditionVisitor conditionalVisitor = new StrategyConditionVisitor();
+        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState()));
     }
 
     @Override
