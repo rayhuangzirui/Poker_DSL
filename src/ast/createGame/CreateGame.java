@@ -1,12 +1,13 @@
 package ast.createGame;
 
 import ast.Node;
+import ast.Statement;
 import ast.createPlayer.CreatePlayer;
 import visitor.PokerVisitor;
 
 import java.util.List;
 
-public class CreateGame extends Node {
+public class CreateGame extends Statement {
     private final String GameName;
     private final List<String> playerNames;
     private final List<Integer> playerBalances;

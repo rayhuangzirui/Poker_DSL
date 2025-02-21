@@ -1,0 +1,17 @@
+CREATE PLAYER Alex {
+    aggressiveness: 10,
+    patience: 5,
+    risk: 8,
+}
+
+CREATE STRATEGY Bold {
+    if (strength < 10) {
+        fold
+    } else if (value > 30) {
+        bet 100
+    } else {
+        call 10
+    }
+}
+
+USE STRATEGY (Alex, Bold)
