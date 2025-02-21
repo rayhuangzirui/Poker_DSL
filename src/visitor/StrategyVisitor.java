@@ -6,15 +6,15 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
-import libs.Action;
-import libs.Bet;
-import libs.Call;
-import libs.Fold;
-import strategy.StrategyContext;
+import ast.createStrategy.condition.CompositeCondition;
+import libs.*;
+import player.Player;
+import strategy.IStrategy;
 
 import java.util.List;
 
-public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
+public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyContext, Action> {
+    public record StrategyContext (GameState gameState, Player player) {}
 
     /**
      * Visit the CreateStrategy node and return the action that should be taken
@@ -24,8 +24,14 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      */
     @Override
     public Action visit(CreateStrategy root, StrategyContext context) {
+        // check if the root is an action instead of conditional
+        if (root.getCompositeAction() != null) {
+            return root.getCompositeAction().accept(this, context);
+        }
+
+
         Action i = root.getIfConditional().accept(this, context);
-        if ( i != null) {
+        if (i != null) {
             return i;
         }
 
@@ -52,12 +58,25 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(IfConditional ifConditional, StrategyContext context) {
+        if (checkCondition(ifConditional.getConditions(), context)) {
+            return ifConditional.getActions().accept(this, context);
+        }
+
         return null;
     }
 
     @Override
     public Action visit(ElseIfConditional elseIfConditional, StrategyContext context) {
+        if (checkCondition(elseIfConditional.getConditions(), context)) {
+            return elseIfConditional.getActions().accept(this, context);
+        }
+
         return null;
+    }
+
+    private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
+        StrategyConditionVisitor conditionalVisitor = new StrategyConditionVisitor();
+        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState()));
     }
 
     @Override
@@ -67,35 +86,45 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
 
     @Override
     public Action visit(CompositeAction compositeAction, StrategyContext context) {
-       for (ActionNode actionNode : compositeAction.getActions()) {
-            Action action = actionNode.accept(this, context);
-            if (action != null) {
-                return action;
-            }
-        }
+        Action action = getAction(compositeAction, context);
+        if (action != null) return action;
 
-       // If no valid action is in this CompositeAction, return a fold as default action
+        // If no valid action is in this CompositeAction, return a fold as default action
        return new Fold();
+    }
+
+    private Action getAction(CompositeAction compositeAction, StrategyContext context) {
+        for (ActionNode actionNode : compositeAction.getActions()) {
+             Action action = actionNode.accept(this, context);
+             if (action != null) {
+                 return action;
+             }
+         }
+        return null;
     }
 
     /**
      * Visit the ActionNode and return the action that should be taken
      * @param actionNode the ActionNode to visit
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
-     * @return the valid actual action that takes with actual amount. Or null if the action is invalid
+     * @return the valid action that takes Or null if the action is invalid
      */
     @Override
     public Action visit(ActionNode actionNode, StrategyContext context) {
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
         if (actionNode.getActionName().equalsIgnoreCase("use")) {
-            // TODO Calvin, Matthew commented this out to get tests to run
-//            return actionNode.getCreateStrategy().accept(this, context);
+            // TODO reference another strategy
+            return new Fold();
         }
 
-        // If it represents an Action, assemble the action and return the actual action from the context
+        // If it represents an Action, assemble the action and return the action from the context
         Action action = assmbleAction(actionNode);
-        return actualAction(action, context);
+        if (isActionValid(action, context)) {
+            return action;
+        }
+
+        return null;
     }
 
     /**
@@ -104,9 +133,9 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
      * @return the actual action that should be taken with the actual amount, or null if the action is invalid
      */
-    private Action actualAction(Action action, StrategyContext context) {
+    private Boolean isActionValid(Action action, StrategyContext context) {
         // TODO
-        return new Fold();
+        return true;
     }
 
     /**
@@ -121,13 +150,12 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyContext, Action> {
         int value = actionNode.getValue();
         if (name.equalsIgnoreCase("call")) {
             return new Call(value);
-        }
-        if (name.equalsIgnoreCase("bet")) {
+        }else if (name.equalsIgnoreCase("bet")) {
             return new Bet(value);
+        }else if (name.equalsIgnoreCase("allin")) {
+            return new AllIn(0);
         }
 
         return new Fold();
     }
-
-
 }

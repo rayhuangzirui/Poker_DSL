@@ -138,8 +138,12 @@ public class GameState {
         gs.setFlop(getFlop());
         gs.setTurn(getTurn());
         gs.setRiver(getRiver());
+        gs.setPot(getPot());
+        gs.setCurrentBet(getCurrentBet());
         gs.setStreet(getStreet());
+        gs.setWinnerIndex(getWinnerIndex());
         gs.setActions(getActions());
+        gs.setDeck(getDeck());
         return gs;
     }
 

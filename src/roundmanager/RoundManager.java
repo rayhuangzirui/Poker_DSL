@@ -5,6 +5,7 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,14 +22,19 @@ public class RoundManager implements IRoundManager{
         dealHoleCards(gs);
         this.lastActionIndex = getFirstActionIndex(gs);
         betAmounts.clear();
-        int i = 0;
+        if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
+            gs.setCurrentBet(0);
+        }
+        int i = lastActionIndex;
         do {
-            if (gs.getFolded()[i]) {
-                continue;
+            if (shouldRoundEnd(gs)) {
+                break;
             }
-            IPlayer player = gs.getPlayers()[i];
-            Action a = player.decideAction(gs);
-            updateGameState(gs, a, i);
+            if (!gs.getFolded()[i]) {
+                IPlayer player = gs.getPlayers()[i];
+                Action a = player.decideAction(gs, i);
+                updateGameState(gs, a, i);
+            }
             i = (i + 1) % gs.getPlayers().length;
         } while (!shouldRoundEnd(gs) && i != lastActionIndex);
         if (shouldRoundEnd(gs)) {
