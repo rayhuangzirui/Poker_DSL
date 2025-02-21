@@ -85,6 +85,6 @@ public class IntegrationTest {
         GameState gameState = gsBuilder.build();
 
         // 5. verify strategy returns an action
-        assertNotNull(player.decideAction(gameState));
+        assertNotNull(player.decideAction(gameState, 0));
     }
 }

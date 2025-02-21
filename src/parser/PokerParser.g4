@@ -10,11 +10,11 @@ statement: createPlayer | createStrategy |
             report | useStrategy |
             simulateHands | simulateGames;
 // Create Player
-createPlayer: CREATE_PLAYER playerName STMT_OPEN STMT_NEWLINE* defineAttribute* STMT_CLOSE STMT_NEWLINE*;
+createPlayer: CREATE_PLAYER playerName OPEN_BRACE STMT_NEWLINE* defineAttribute* CLOSE_BRACE STMT_NEWLINE*;
 defineAttribute: attribute COLON NUMBER COMMA STMT_NEWLINE*;
 
 // Create Strategy
-createStrategy: CREATE_STRATEGY strategyName STMT_OPEN blockStatement? compositeAction? STMT_CLOSE STMT_NEWLINE*;
+createStrategy: CREATE_STRATEGY strategyName OPEN_BRACE blockStatement? compositeAction? CLOSE_BRACE STMT_NEWLINE*;
 blockStatement: ifConditional elseIfConditional* elseStatement;
 ifConditional: IF OPEN_PAREN compositeCondition CLOSE_PAREN OPEN_BRACE compositeAction CLOSE_BRACE;
 compositeCondition: condition (logicalOperator condition)?;
@@ -28,13 +28,13 @@ operator: GT | LT | GTE | LTE | EQ | NEQ;
 logicalOperator: OR_ | AND_;
 
 // Create Game
-createGame: CREATE_GAME gameName STMT_OPEN gameConfig STMT_CLOSE; // CREATE GAME <game name> {<block>}
+createGame: CREATE_GAME gameName OPEN_BRACE gameConfig CLOSE_BRACE; // CREATE GAME <game name> {<block>}
 gameConfig: players NEWLINE_IN_EXP balances; // Players: <player>, <player> Balances: <balance>, <balance>
 players: PLAYERS COLON playerName COMMA playerName; // Players: <player>, <player>
 balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
 
 // Create Hand
-createHand: CREATE_HAND handName STMT_OPEN handConfig* STMT_CLOSE;
+createHand: CREATE_HAND handName OPEN_BRACE handConfig* CLOSE_BRACE;
 handConfig: holeCards | flop | communityCards | turn | river;
 holeCards: HOLE_CARDS COLON OPEN_BRACE hand hand CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
 flop: FLOP COLON OPEN_BRACE cards CLOSE_BRACE; // FLOP: {<cards>}
@@ -52,7 +52,7 @@ useStrategy: USE_STRATEGY OPEN_PAREN playerName COMMA strategyName CLOSE_PAREN; 
 simulateHands: SIMULATE_HANDS OPEN_PAREN handName COMMA NUMBER CLOSE_PAREN; // SIMULATE HANDS (<hand name, number>)
 
 // Simulate Games
-simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN STMT_OPEN endCondition (COMMA endCondition)? STMT_CLOSE;
+simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN OPEN_BRACE endCondition (COMMA endCondition)? CLOSE_BRACE;
 endCondition: maxHands | remainingPlayers;
 maxHands: MAX_HANDS COLON NUMBER; // max hands: <number>
 remainingPlayers: REMAINING_PLAYERS COLON NUMBER; // remaining players: <number>

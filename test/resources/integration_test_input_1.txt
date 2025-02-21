@@ -1,7 +1,7 @@
 CREATE PLAYER Alex {
     aggressiveness: 10,
     patience: 5,
-    risk: 8
+    risk: 8,
 }
 
 CREATE STRATEGY Bold {
