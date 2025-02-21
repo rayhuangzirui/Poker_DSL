@@ -1,26 +1,27 @@
 package ast.createHand.handConfig;
 
+import evaluator.EvaluatorContext;
+import evaluator.HandConfigVisitor;
 import visitor.PokerVisitor;
 
+import java.util.List;
+import java.util.Map;
+
 public class HoleCards extends HandConfig {
-    private final Hand player1Hand;
-    private final Hand player2Hand;
+    private final Map<String, List<String>> playerHands;
 
-    public HoleCards(Hand player1Hand, Hand player2Hand) {
-        this.player1Hand = player1Hand;
-        this.player2Hand = player2Hand;
+    public HoleCards(Map<String, List<String>> playerHands) {
+        this.playerHands = playerHands;
     }
 
-    public Hand getPlayer1Hand() {
-        return player1Hand;
-    }
-
-    public Hand getPlayer2Hand() {
-        return player2Hand;
+    public Map<String, List<String>> getPlayerHands() {
+        return playerHands;
     }
 
     @Override
     public <T, U> U accept(PokerVisitor<T, U> v, T t) {
         return v.visit(this, t);
     }
+
+
 }
