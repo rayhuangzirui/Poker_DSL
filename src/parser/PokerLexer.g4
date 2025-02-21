@@ -14,8 +14,8 @@ USE_STRATEGY: 'USE STRATEGY ' -> mode(EXP_MODE);
 SIMULATE_HANDS: 'SIMULATE HANDS ' -> mode(EXP_MODE);
 SIMULATE_GAMES: 'SIMULATE GAMES ' -> mode(EXP_MODE);
 
-OPEN_BRACE: '{' -> mode(EXP_MODE); // Open a block statement
-CLOSE_BRACE: '}' -> mode(DEFAULT_MODE); // Close a block statement
+OPEN_BRACE: '{'; // Open a block statement
+CLOSE_BRACE: '}'; // Close a block statement
 STMT_NEWLINE: [\r\n]+; // Newline after a statement
 
 // Line breaks are ignored during tokenization (note that this rule only applies in DEFAULT_MODE, not IDENT_MODE)
@@ -31,8 +31,7 @@ NUMBER: [0-9]+;
 ANY_: 'any'; // Used for call any
 
 EXP_OPEN_BRACE: '{' -> type(OPEN_BRACE);
-EXP_CLOSE_BRACE: '}' -> type(CLOSE_BRACE);
-
+EXP_CLOSE_BRACE: '}' -> type(CLOSE_BRACE), mode(DEFAULT_MODE);
 
 // Keywords for expressions
 IF: 'if';

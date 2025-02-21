@@ -12,6 +12,7 @@ import libs.exceptions.InvalidGameStateException;
 import mock.PlayerMock;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.Token;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import parser.ParseToASTVisitor;
@@ -52,11 +53,20 @@ public class IntegrationTest {
         PokerLexer lexer = new PokerLexer(CharStreams.fromString(input));
         // token -> token stream
         CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+
+
         // token -> parse tree
         PokerParser parser = new PokerParser(tokens);
         // parse tree -> AST (program node with statement node)
         ParseToASTVisitor visitor = new ParseToASTVisitor();
+//        tokens.fill();
+//        for (Token token : tokens.getTokens()) {
+//            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+//        }
         Program program = (Program) parser.program().accept(visitor);
+
+
 
         // 1. assert statements
         assertEquals(3, program.getStatements().size());
