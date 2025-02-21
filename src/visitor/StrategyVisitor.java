@@ -119,33 +119,42 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
         // If it represents an Action, assemble the action and return the action from the context
         Action action = assmbleAction(actionNode);
-        if (isActionValid(action, context)) {
-            return action;
-        }
-
-        return null;
+        return validAction(action, context);
     }
 
     /**
-     * Check if the action is valid, with the given context
+     * Given a user defined action, check if the action is valid based on the context
      * @param action the user defined action to be taken
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
-     * @return true if the action is valid, false otherwise
+     * @return the action that takes Or null if the action is invalid
      */
-    private Boolean isActionValid(Action action, StrategyContext context) {
+    private Action validAction(Action action, StrategyContext context) {
         GameState gameState = context.gameState();
-        int playerIndex = context.playerIndex();
+        float gameBet = gameState.getCurrentBet();
+        float playerBalance = gameState.getBalance(context.playerIndex());
 
-        // TODO Check if the Action is valid
         if (action instanceof Bet) {
-            return true;
+            float betAmount = ((Bet) action).getAmount();
+            if (betAmount < gameBet) {
+                return null;
+            }
+            if (betAmount >= playerBalance) {
+                return new AllIn(0);
+            }
         } else if (action instanceof Call) {
-            return true;
-        } else if (action instanceof AllIn) {
-            return true;
+            float callAmount = ((Call) action).getAmount();
+            if (callAmount == -1) {
+                return action;
+            }
+            if (callAmount < gameBet) {
+                return null;
+            }
+            if (callAmount > playerBalance) {
+                return new Call(playerBalance);
+            }
         }
 
-        return true;
+        return action;
     }
 
     /**

@@ -107,7 +107,7 @@ public class StrategyTest {
         /*
          * Equivalent to:
          * CREATE STRATEGY S {
-         *   if (balance < 100) {
+         *   if (BALANCE < 100) {
          *    allin
          *  } else {
          *   call any
