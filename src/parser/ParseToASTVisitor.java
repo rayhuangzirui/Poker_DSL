@@ -66,12 +66,10 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
         // Block statements: if, else-if, else
         IfConditional ifConditional = visitIfConditional(ctx.blockStatement().ifConditional());
         List<ElseIfConditional> elseIfConditionals = new ArrayList<>();
-        for (PokerParser.ElseIfConditionalContext elseIfConditionalContext : ctx.blockStatement().elseIfConditional()) {
-            elseIfConditionals.add(visitElseIfConditional(elseIfConditionalContext));
-        }
+
 
         ElseStatement elseStatement = visitElseStatement(ctx.blockStatement().elseStatement());
-        CompositeAction compositeAction = visitCompositeAction(ctx.compositeAction());
+
 
         if (ifConditional != null && elseIfConditionals.isEmpty() && elseStatement == null) {
             return new CreateStrategy(strategyName, ifConditional);
@@ -82,6 +80,10 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
         } else if (ifConditional != null && !elseIfConditionals.isEmpty() && elseStatement == null) {
             return new CreateStrategy(strategyName, ifConditional, elseIfConditionals);
         } else { // Only composite action
+            for (PokerParser.ElseIfConditionalContext elseIfConditionalContext : ctx.blockStatement().elseIfConditional()) {
+                elseIfConditionals.add(visitElseIfConditional(elseIfConditionalContext));
+            }
+            CompositeAction compositeAction = visitCompositeAction(ctx.compositeAction());
             return new CreateStrategy(strategyName, compositeAction);
         }
     }

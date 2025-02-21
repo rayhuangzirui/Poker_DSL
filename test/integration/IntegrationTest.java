@@ -1,6 +1,8 @@
 package integration;
 
 import ast.Program;
+import ast.createGame.CreateGame;
+import ast.createHand.CreateHand;
 import ast.createPlayer.CreatePlayer;
 import ast.createStrategy.CreateStrategy;
 import ast.useStrategy.UseStrategy;
@@ -54,25 +56,23 @@ public class IntegrationTest {
         // token -> token stream
         CommonTokenStream tokens = new CommonTokenStream(lexer);
 
-
-
         // token -> parse tree
         PokerParser parser = new PokerParser(tokens);
         // parse tree -> AST (program node with statement node)
         ParseToASTVisitor visitor = new ParseToASTVisitor();
-        tokens.fill();
-        for (Token token : tokens.getTokens()) {
-            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
-        }
+//        tokens.fill();
+//        for (Token token : tokens.getTokens()) {
+//            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+//        }
         Program program = (Program) parser.program().accept(visitor);
 
 
 
         // 1. assert statements
         assertEquals(3, program.getStatements().size());
-        assertTrue(program.getStatements().get(0) instanceof CreatePlayer);
-        assertTrue(program.getStatements().get(1) instanceof CreateStrategy);
-        assertTrue(program.getStatements().get(2) instanceof UseStrategy);
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(0));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(1));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(2));
 
         // 2. create player from AST
         CreatePlayer createPlayerStmt = (CreatePlayer) program.getStatements().get(0);
@@ -96,5 +96,46 @@ public class IntegrationTest {
 
         // 5. verify strategy returns an action
         assertNotNull(player.decideAction(gameState, 0));
+    }
+
+    @Test
+    void testCreateGameAndCreateHand() throws InvalidGameStateException, IOException {
+        // 1. test input string
+        String input = new String(Files.readAllBytes(
+                Paths.get("test/resources/integration_test_input_2.txt")));
+
+        // string -> tokens
+        PokerLexer lexer = new PokerLexer(CharStreams.fromString(input));
+        // token -> token stream
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+        // token -> parse tree
+        PokerParser parser = new PokerParser(tokens);
+        // parse tree -> AST (program node with statement node)
+        ParseToASTVisitor visitor = new ParseToASTVisitor();
+        Program program = (Program) parser.program().accept(visitor);
+
+        tokens.fill();
+        for (Token token : tokens.getTokens()) {
+            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+        }
+
+        // 1. assert statements
+        assertEquals(8, program.getStatements().size());
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(0));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(1));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(2));
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(3));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(4));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(5));
+        assertInstanceOf(CreateGame.class, program.getStatements().get(6));
+        assertInstanceOf(CreateHand.class, program.getStatements().get(7));
+
+        // 2. create game from AST
+//        CreateGame createGameStmt = (CreateGame) program.getStatements().get(6);
+
+
+
+
     }
 }

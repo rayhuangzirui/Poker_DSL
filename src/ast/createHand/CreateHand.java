@@ -1,5 +1,6 @@
 package ast.createHand;
 
+import ast.Statement;
 import ast.createHand.handConfig.HandConfig;
 import ast.Node;
 import visitor.PokerVisitor;
@@ -7,7 +8,7 @@ import visitor.PokerVisitor;
 import java.util.List;
 
 
-public class CreateHand extends Node {
+public class CreateHand extends Statement {
     private final String handName;
     private final List<String> players;
     private final List<Integer> balances;

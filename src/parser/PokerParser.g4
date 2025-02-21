@@ -29,21 +29,21 @@ logicalOperator: OR_ | AND_;
 
 // Create Game
 createGame: CREATE_GAME gameName OPEN_BRACE gameConfig CLOSE_BRACE; // CREATE GAME <game name> {<block>}
-gameConfig: players balances; // Players: <player>, <player> Balances: <balance>, <balance>
-players: PLAYERS COLON playerName COMMA playerName; // Players: <player>, <player>
+gameConfig: players COMMA? balances COMMA?; // Players: <player>, <player> Balances: <balance>, <balance>
+players: PLAYERS COLON playerName (COMMA playerName)*; // Players: <player>, <player>
 balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
 
 // Create Hand
 createHand: CREATE_HAND handName OPEN_BRACE players balances handConfig* CLOSE_BRACE;
 handConfig: holeCards | flop | communityCards | turn | river;
-holeCards: HOLE_CARDS COLON OPEN_BRACE hand hand CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
-flop: FLOP COLON OPEN_BRACE cards CLOSE_BRACE; // FLOP: {<cards>}
-communityCards: COMMUNITY_CARDS COLON OPEN_BRACE cards CLOSE_BRACE; // COMMUNITY CARDS: {<cards>}
-turn: TURN COLON OPEN_BRACE card CLOSE_BRACE; // TURN: {<card>}
-river: RIVER COLON OPEN_BRACE card CLOSE_BRACE; // RIVER: {<card>}
+holeCards: HOLE_CARDS COLON OPEN_BRACE hand COMMA? (hand COMMA?)* CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
+flop: FLOP COLON OPEN_BRACE cards COMMA? CLOSE_BRACE; // FLOP: {<cards>}
+communityCards: COMMUNITY_CARDS COLON OPEN_BRACE cards COMMA? CLOSE_BRACE; // COMMUNITY CARDS: {<cards>}
+turn: TURN COLON OPEN_BRACE card COMMA? CLOSE_BRACE; // TURN: {<card>}
+river: RIVER COLON OPEN_BRACE card COMMA? CLOSE_BRACE; // RIVER: {<card>}
 hand: playerName COLON cards; // <hand name>: <cards>
 cards: card (COMMA card)*;
-card: NAME; // AC, AD, 2H, 2S, etc.
+card: CARD;
 
 // Use Strategy
 useStrategy: USE_STRATEGY OPEN_PAREN playerName COMMA strategyName CLOSE_PAREN; // USE STRATEGY (<player name, strategy name>)

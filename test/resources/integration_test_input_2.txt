@@ -1,0 +1,53 @@
+CREATE PLAYER Alex {
+    aggressiveness: 10,
+    patience: 5,
+    risk: 8,
+}
+
+CREATE STRATEGY Bold {
+    if (strength < 10) {
+        fold
+    } else if (value > 30) {
+        bet 100
+    } else {
+        call 10
+    }
+}
+
+USE STRATEGY (Alex, Bold)
+
+CREATE PLAYER Bob {
+    aggressiveness: 5,
+    patience: 10,
+    risk: 5,
+}
+
+CREATE STRATEGY Timid {
+    if (strength < 5) {
+        fold
+    } else if (value > 20) {
+        bet 50
+    } else {
+        call any
+    }
+}
+
+USE STRATEGY (Bob, Timid)
+
+CREATE GAME game1 {
+    Players: Alex, Bob
+    Balances: 100, 100
+}
+
+CREATE HAND hand1 {
+    Players: Alex, Bob
+    Balances: 100, 100
+    HOLE CARDS: {
+        Alex: AC, AD
+        Bob: 2H, 2S
+    }
+    FLOP: 2C, 3D, 4H
+    COMMUNITY CARDS: 5S, 6H
+    TURN: 7D
+    RIVER: 8S
+}
