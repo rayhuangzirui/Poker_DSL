@@ -127,13 +127,24 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
     }
 
     /**
-     * Return the actual action that should be taken with the actual amount, with respect to the GameState and Player
+     * Check if the action is valid, with the given context
      * @param action the user defined action to be taken
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
-     * @return the actual action that should be taken with the actual amount, or null if the action is invalid
+     * @return true if the action is valid, false otherwise
      */
     private Boolean isActionValid(Action action, StrategyContext context) {
-        // TODO
+        GameState gameState = context.gameState();
+        int playerIndex = context.playerIndex();
+
+        // TODO Check if the Action is valid
+        if (action instanceof Bet) {
+            return true;
+        } else if (action instanceof Call) {
+            return true;
+        } else if (action instanceof AllIn) {
+            return true;
+        }
+
         return true;
     }
 
