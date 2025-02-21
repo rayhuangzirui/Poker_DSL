@@ -34,7 +34,7 @@ players: PLAYERS COLON playerName COMMA playerName; // Players: <player>, <playe
 balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
 
 // Create Hand
-createHand: CREATE_HAND handName OPEN_BRACE handConfig* CLOSE_BRACE;
+createHand: CREATE_HAND handName OPEN_BRACE players balances handConfig* CLOSE_BRACE;
 handConfig: holeCards | flop | communityCards | turn | river;
 holeCards: HOLE_CARDS COLON OPEN_BRACE hand hand CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
 flop: FLOP COLON OPEN_BRACE cards CLOSE_BRACE; // FLOP: {<cards>}

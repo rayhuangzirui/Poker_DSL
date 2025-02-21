@@ -45,5 +45,5 @@ public interface PokerVisitor<T,U> {
     U visit(SimulateGames simulateGames, T param);
     U visit(EndCondition endCondition, T param);
     U visit(CommunityCards communityCards, T param);
-    U visit(Report report, T Param)
+    U visit(Report report, T Param);
 }

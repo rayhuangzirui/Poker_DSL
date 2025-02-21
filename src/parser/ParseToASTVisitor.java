@@ -23,6 +23,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
     @Override
@@ -223,16 +224,27 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
     @Override
     public CreateHand visitCreateHand(PokerParser.CreateHandContext ctx) {
         String handName = ctx.handName().getText();
+        List<String> playerNames = new ArrayList<>();
+        for (PokerParser.PlayerNameContext playerNameContext : ctx.players().playerName()) {
+            playerNames.add(playerNameContext.getText());
+        }
+
+        List<Integer> playerBalances = new ArrayList<>();
+        for (TerminalNode balanceContext : ctx.balances().NUMBER()) {
+            playerBalances.add(Integer.parseInt(balanceContext.getText()));
+        }
+
         List<HandConfig> handConfigs = new ArrayList<>();
         if (ctx.handConfig() != null) {
             for (PokerParser.HandConfigContext handConfigContext : ctx.handConfig()) {
                 handConfigs.add(visitHandConfig(handConfigContext));
             }
         }
+
         if (handConfigs.isEmpty()) {
-            return new CreateHand(handName);
+            return new CreateHand(handName, playerNames, playerBalances);
         } else {
-            return new CreateHand(handName, handConfigs);
+            return new CreateHand(handName, playerNames, playerBalances, handConfigs);
         }
     }
 
@@ -251,20 +263,27 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
 
     @Override
     public HoleCards visitHoleCards(PokerParser.HoleCardsContext ctx) {
-        Hand player1Hand = visitHand(ctx.hand(0));
-        Hand player2Hand = visitHand(ctx.hand(1));
-        return new HoleCards(player1Hand, player2Hand);
+        List<String> playerNames = new ArrayList<>();
+        for (PokerParser.HandContext handContext : ctx.hand()) {
+            playerNames.add(handContext.playerName().getText());
+        }
+        List<List<String>> playerHands = new ArrayList<>();
+        for (PokerParser.HandContext handContext : ctx.hand()) {
+            List<String> cards = new ArrayList<>();
+            for (PokerParser.CardContext card : handContext.cards().card()) {
+                cards.add(card.getText());
+            }
+            playerHands.add(cards);
+        }
+
+        Map<String, List<String>> playerHandsMap = Map.ofEntries(
+            Map.entry(playerNames.get(0), playerHands.get(0)),
+            Map.entry(playerNames.get(1), playerHands.get(1))
+        );
+
+        return new HoleCards(playerHandsMap);
     }
 
-    @Override
-    public Hand visitHand(PokerParser.HandContext ctx) {
-        String playerName = ctx.playerName().getText();
-        List<String> cards = new ArrayList<>();
-        for (PokerParser.CardContext card : ctx.cards().card()) {
-            cards.add(card.getText());
-        }
-        return new Hand(playerName, cards);
-    }
 
     @Override
     public Flop visitFlop(PokerParser.FlopContext ctx) {
