@@ -142,11 +142,6 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
     }
 
     @Override
-    public U visit(Hand hand, T param) {
-        return null;
-    }
-
-    @Override
     public U visit(HoleCards holeCards, T param) {
         holeCards.getPlayer1Hand().accept(this, param);
         holeCards.getPlayer2Hand().accept(this, param);

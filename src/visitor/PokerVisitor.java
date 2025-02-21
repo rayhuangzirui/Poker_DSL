@@ -35,7 +35,6 @@ public interface PokerVisitor<T,U> {
     U visit(ActionNode a, T param);
     U visit(CompositeAction ca, T param);
     U visit(CreateGame createGame, T param);
-    U visit(Hand hand, T param);
     U visit(HoleCards holeCards, T param);
     U visit(Flop flop, T param);
     U visit(Turn turn, T param);
@@ -46,6 +45,5 @@ public interface PokerVisitor<T,U> {
     U visit(SimulateGames simulateGames, T param);
     U visit(EndCondition endCondition, T param);
     U visit(CommunityCards communityCards, T param);
-    U visit(Report report, T Param);
-
+    U visit(Report report, T Param)
 }
