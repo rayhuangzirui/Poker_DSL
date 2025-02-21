@@ -9,7 +9,6 @@ import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.CompositeCondition;
 import libs.*;
 import player.Player;
-import strategy.IStrategy;
 
 import java.util.List;
 
