@@ -39,11 +39,19 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
 
         Integer attributeValuePlayer = player.getAttribute(attributeName);
 
+        // If the attribute is found in the player attribute, return the comparison result
         if (attributeValuePlayer != null) {
-            return false;
+            return attributeValuePlayer == value;
         }
 
-        return true;
+        // If the attribute is not found in the player attribute, check the built-in variables
+        if (gameState != null) {
+            //TODO
+        }
+
+
+        // If the attribute is not defined return false as default
+        return false;
     }
 
     @Override
