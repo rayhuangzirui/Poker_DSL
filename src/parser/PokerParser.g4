@@ -29,7 +29,7 @@ logicalOperator: OR_ | AND_;
 
 // Create Game
 createGame: CREATE_GAME gameName OPEN_BRACE gameConfig CLOSE_BRACE; // CREATE GAME <game name> {<block>}
-gameConfig: players NEWLINE_IN_EXP balances; // Players: <player>, <player> Balances: <balance>, <balance>
+gameConfig: players balances; // Players: <player>, <player> Balances: <balance>, <balance>
 players: PLAYERS COLON playerName COMMA playerName; // Players: <player>, <player>
 balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
 

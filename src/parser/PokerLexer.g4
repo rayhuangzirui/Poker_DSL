@@ -13,6 +13,8 @@ REPORT: 'REPORT ' -> mode(EXP_MODE);
 USE_STRATEGY: 'USE STRATEGY ' -> mode(EXP_MODE);
 SIMULATE_HANDS: 'SIMULATE HANDS ' -> mode(EXP_MODE);
 SIMULATE_GAMES: 'SIMULATE GAMES ' -> mode(EXP_MODE);
+ELSE_IF: 'else if' SPACE* -> mode(EXP_MODE);
+ELSE: 'else' SPACE* -> mode(EXP_MODE);
 
 OPEN_BRACE: '{'; // Open a block statement
 CLOSE_BRACE: '}'; // Close a block statement
@@ -25,24 +27,25 @@ WS : [\r\n\t ] -> channel(HIDDEN);
 // EXP_MODE
 mode EXP_MODE;
 
+IF: 'if' SPACE*;
+
+FOLD: 'fold' SPACE*;
+BET: 'bet' SPACE*;
+CALL: 'call' SPACE*;
+USE: 'USE' SPACE*;
+ANY_: 'any' SPACE*; // Used for call any
+
 // Basic tokens inside expressions
 NAME: [A-Za-z][A-Za-z0-9]*; // Variable names, player names, strategy names, game names, hand names, etc.
 NUMBER: [0-9]+;
-ANY_: 'any'; // Used for call any
-
+// Keywords for expressions
 EXP_OPEN_BRACE: '{' -> type(OPEN_BRACE);
 EXP_CLOSE_BRACE: '}' -> type(CLOSE_BRACE), mode(DEFAULT_MODE);
-
-// Keywords for expressions
-IF: 'if';
-ELSE: 'else';
-ELSE_IF: 'else if';
 HOLE_CARDS: 'HOLE CARDS';
 FLOP: 'FLOP';
 COMMUNITY_CARDS: 'COMMUNITY CARDS';
 TURN: 'TURN';
 RIVER: 'RIVER';
-
 //OPEN_BRACE: '{';
 //CLOSE_BRACE: '}';
 OPEN_PAREN: '(';
@@ -59,16 +62,12 @@ NEQ: '!=';
 OR_: 'OR';
 AND_: 'AND';
 
-SPACE_IN_EXP: [ \t]+ -> channel(HIDDEN);
-NEWLINE_IN_EXP: [\r\n]+ -> channel(HIDDEN);
-
-FOLD: 'fold';
-BET: 'bet';
-CALL: 'call';
-USE: 'USE';
 PLAYERS: 'Players'; // Used in Create Game
 BALANCES: 'Balances'; // Used in Create Game
 MAX_HANDS: 'max hands'; // Used in Simulate Game
 REMAINING_PLAYERS: 'remaining players'; // Used in Simulate Game
 
+STMT_NEWLINE_IN_EXP: [\r\n]+ -> type(STMT_NEWLINE);
+
+SPACE_IN_EXP: [ \t]+ -> channel(HIDDEN);
 SPACE: [ \t]+ -> channel(HIDDEN);
