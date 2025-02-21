@@ -1,6 +1,7 @@
 package mock;
 
 import libs.*;
+import libs.exceptions.NoStrategyException;
 import player.IPlayer;
 import strategy.IStrategy;
 
@@ -44,7 +45,7 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
-    public Action decideAction(GameState gameState, List<IStrategy> referencedStrategies) {
+    public Action decideAction(GameState gameState, int playerIndex) {
         Action a = new Fold();
         if (loopActions != null) {
             a = loopActions[loopIndex];

@@ -32,7 +32,7 @@ public class RoundManager implements IRoundManager{
             }
             if (!gs.getFolded()[i]) {
                 IPlayer player = gs.getPlayers()[i];
-                Action a = player.decideAction(gs);
+                Action a = player.decideAction(gs, i);
                 updateGameState(gs, a, i);
             }
             i = (i + 1) % gs.getPlayers().length;
