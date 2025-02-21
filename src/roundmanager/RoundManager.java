@@ -28,7 +28,7 @@ public class RoundManager implements IRoundManager{
                 continue;
             }
             IPlayer player = gs.getPlayers()[i];
-            Action a = player.decideAction(gs, new ArrayList<>());
+            Action a = player.decideAction(gs, 0);
             updateGameState(gs, a, i);
             i = (i + 1) % gs.getPlayers().length;
         } while (!shouldRoundEnd(gs) && i != lastActionIndex);

@@ -12,7 +12,7 @@ import java.util.List;
 public class StrategyMock implements IStrategy {
 
     @Override
-    public Action decideAction(GameState gm, Player player, List<IStrategy> referencedStrategies) {
+    public Action decideAction(GameState gm, Player player, int playerIndex) {
 
         return new Fold();
     }
