@@ -1,8 +1,7 @@
 package mock;
 
-import libs.Action;
-import libs.Fold;
-import libs.GameState;
+import libs.*;
+import libs.exceptions.NoStrategyException;
 import player.IPlayer;
 import strategy.IStrategy;
 
@@ -13,6 +12,8 @@ import java.util.Queue;
 public class PlayerMock implements IPlayer {
     Action action;
     Queue<Action> actions;
+    Action[] loopActions;
+    int loopIndex;
 
     public PlayerMock() {
         this.actions = new LinkedList<>();
@@ -45,13 +46,19 @@ public class PlayerMock implements IPlayer {
 
     @Override
     public Action decideAction(GameState gameState, int playerIndex) {
-        if (!actions.isEmpty()) {
-            return actions.poll();
+        Action a = new Fold();
+        if (loopActions != null) {
+            a = loopActions[loopIndex];
+            loopIndex = (loopIndex + 1)  % loopActions.length;
+        } else if (!actions.isEmpty()) {
+            a = actions.poll();
+        } else if (action != null) {
+            a = action;
         }
-        if (action != null) {
-            return action;
+        if (a instanceof Call && ((Call) a).getAmount() < gameState.getCurrentBet()) {
+            a = new Fold();
         }
-        return new Fold();
+        return a;
     }
 
     public void setAction(Action action) {
@@ -60,5 +67,9 @@ public class PlayerMock implements IPlayer {
 
     public void pushActions(Action[] actions) {
         this.actions.addAll(List.of(actions));
+    }
+
+    public void setLoopActions(Action[] loopActions) {
+        this.loopActions = loopActions;
     }
 }
