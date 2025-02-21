@@ -12,6 +12,6 @@ public interface IPlayer {
     void addAttribute(String key, int value);
     void setName(String name);
     String getName();
-    int getAttribute(String key);
+    Integer getAttribute(String key);
     Action decideAction(GameState gameState, int playerIndex) throws NoStrategyException;
 }

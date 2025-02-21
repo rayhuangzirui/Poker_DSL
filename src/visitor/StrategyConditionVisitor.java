@@ -6,6 +6,8 @@ import ast.createStrategy.condition.CompositeCondition.LogicalOperator;
 import libs.GameState;
 import player.Player;
 
+import java.util.List;
+
 public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyConditionVisitor.ConditionContext, Boolean> {
 
     public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState) {}
@@ -25,14 +27,21 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
 
     @Override
     public Boolean visit(Condition condition, ConditionContext context) {
-        Operator operator = condition.getOperator();
-        return true;
+        return condition.getOperator().accept(this, new ConditionContext(condition.getAttribute(), condition.getValue(), context.player(), context.gameState()));
     }
 
     @Override
     public Boolean visit(EQ eq, ConditionContext context) {
-        //TODO
-        String attributeName = context.attribute.getName();
+        String attributeName = context.attribute().getName();
+        int value = context.value();
+        Player player = context.player();
+        GameState gameState = context.gameState();
+
+        Integer attributeValuePlayer = player.getAttribute(attributeName);
+
+        if (attributeValuePlayer != null) {
+            return false;
+        }
 
         return true;
     }
@@ -65,17 +74,6 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
     public Boolean visit(NEQ neq, ConditionContext context) {
         //TODO
         return true;
-    }
-
-    /**
-     * Lookup the value of an attribute for a player
-     * @param attributeName the name of the attribute looking for
-     * @param player the player object
-     * @return the value of the attribute, null if not found
-     */
-    private Integer lookupAttributePlayer(String attributeName, Player player) {
-        //TODO
-        return 1;
     }
 
 }

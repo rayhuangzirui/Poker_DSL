@@ -41,7 +41,7 @@ public class Player implements IPlayer {
     }
 
     @Override
-    public int getAttribute(String key) {
+    public Integer getAttribute(String key) {
         return attributes.get(key);
     }
 
