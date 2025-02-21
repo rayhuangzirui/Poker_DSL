@@ -126,6 +126,16 @@ public class GameState {
         this.deck = deck;
     }
 
+    public float calcStrength(int playerIndex) {
+        //TODO Implement Strength Calculation
+        return 100;
+    }
+
+    public float getBalance(int playerIndex) {
+        //TODO should be ok, just need to check for correctness
+        return balances[playerIndex];
+    }
+
     @Override
     public GameState clone() {
         GameState gs = new GameState();

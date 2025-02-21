@@ -10,7 +10,11 @@ import java.util.List;
 
 public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyConditionVisitor.ConditionContext, Boolean> {
 
-    public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState) {}
+    public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState, int playerIndex) {}
+
+    public enum BuiltInProperties {
+        STRENGTH, BALANCE, POTSIZE, CURRENTBET, POSITION, PROB;
+    }
 
     @Override
     public Boolean visit(CompositeCondition conditions, ConditionContext context) {
@@ -27,7 +31,7 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
 
     @Override
     public Boolean visit(Condition condition, ConditionContext context) {
-        return condition.getOperator().accept(this, new ConditionContext(condition.getAttribute(), condition.getValue(), context.player(), context.gameState()));
+        return condition.getOperator().accept(this, new ConditionContext(condition.getAttribute(), condition.getValue(), context.player(), context.gameState(), context.playerIndex()));
     }
 
     @Override
@@ -37,16 +41,32 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
         Player player = context.player();
         GameState gameState = context.gameState();
 
-        Integer attributeValuePlayer = player.getAttribute(attributeName);
 
-        // If the attribute is found in the player attribute, return the comparison result
+        // If the attribute is found in the player attribute, return the comparison result (case-sensitive)
+        Integer attributeValuePlayer = player.getAttribute(attributeName);
         if (attributeValuePlayer != null) {
             return attributeValuePlayer == value;
         }
 
-        // If the attribute is not found in the player attribute, check the built-in variables
-        if (gameState != null) {
-            //TODO
+        // compares the name with built-in properties
+        if (attributeName.equals(BuiltInProperties.STRENGTH.toString())) {
+            return gameState.calcStrength(context.playerIndex) == value;
+        } else if (attributeName.equals(BuiltInProperties.BALANCE.toString())) {
+            return gameState.getBalance(context.playerIndex()) == value;
+        } else if (attributeName.equals(BuiltInProperties.POTSIZE.toString())) {
+            return gameState.getPot() == value;
+        } else if (attributeName.equals(BuiltInProperties.CURRENTBET.toString())) {
+            return gameState.getCurrentBet() == value;
+        } else if (attributeName.equals(BuiltInProperties.POSITION.toString())) {
+            return context.playerIndex() == value;
+        } else if (attributeName.equals(BuiltInProperties.PROB.toString())) {
+            return Math.random() == value;
+        }
+
+        // Check again in the player attributes, but this time case-insensitive
+        attributeValuePlayer = player.getAttribute(attributeName.toLowerCase());
+        if (attributeValuePlayer != null) {
+            return attributeValuePlayer == value;
         }
 
 

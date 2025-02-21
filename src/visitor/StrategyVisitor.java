@@ -14,7 +14,7 @@ import strategy.IStrategy;
 import java.util.List;
 
 public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyContext, Action> {
-    public record StrategyContext (GameState gameState, Player player) {}
+    public record StrategyContext (GameState gameState, Player player, int playerIndex) {}
 
     /**
      * Visit the CreateStrategy node and return the action that should be taken
@@ -76,7 +76,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
     private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
         StrategyConditionVisitor conditionalVisitor = new StrategyConditionVisitor();
-        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState()));
+        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState(), context.playerIndex()));
     }
 
     @Override
