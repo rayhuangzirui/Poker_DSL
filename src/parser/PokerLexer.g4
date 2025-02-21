@@ -1,6 +1,10 @@
 // Reference files from lecture repo: tinyHTMLLexer.g4, TinyVarsLexer.g4
 lexer grammar PokerLexer;
 
+@members {
+    int braceDepth = 0;
+}
+
 // (DEFAULT_MODE)
 LEADING_SPACE: [ \t]+ -> channel(HIDDEN); // Leading spaces before a keyword
 
@@ -54,17 +58,28 @@ BALANCES: 'Balances' SPACE*;
 MAX_HANDS: 'max hands' SPACE*; // Used in Simulate Game
 REMAINING_PLAYERS: 'remaining players' SPACE*; // Used in Simulate Game
 CARD : ('10' | [2-9] | [JQKA]) [CDHS];
-// Basic tokens inside expressions
-NAME: [A-Za-z][A-Za-z0-9]*; // Variable names, player names, strategy names, game names, hand names, etc.
-NUMBER: [0-9]+;
+
 // Keywords for expressions
-EXP_OPEN_BRACE: '{' -> type(OPEN_BRACE);
-EXP_CLOSE_BRACE: '}' -> type(CLOSE_BRACE), mode(DEFAULT_MODE);
+//EXP_OPEN_BRACE: '{' -> type(OPEN_BRACE);
+EXP_OPEN_BRACE: '{' {braceDepth++;} -> type(OPEN_BRACE);
+
+//EXP_CLOSE_BRACE: '}' -> type(CLOSE_BRACE), mode(DEFAULT_MODE);
+EXP_CLOSE_BRACE: '}' {
+    braceDepth--;
+    if (braceDepth == 0) { // only if this is the outer-most brace, switch to default mode
+        mode(DEFAULT_MODE);
+    }
+} -> type(CLOSE_BRACE);
+
 HOLE_CARDS: 'HOLE CARDS' SPACE*;
 FLOP: 'FLOP' SPACE*;
 COMMUNITY_CARDS: 'COMMUNITY CARDS' SPACE*;
 TURN: 'TURN' SPACE*;
 RIVER: 'RIVER' SPACE*;
+
+// Basic tokens inside expressions
+NAME: [A-Za-z][A-Za-z0-9]*; // Variable names, player names, strategy names, game names, hand names, etc.
+NUMBER: [0-9]+;
 
 OPEN_PAREN: '(';
 CLOSE_PAREN: ')';

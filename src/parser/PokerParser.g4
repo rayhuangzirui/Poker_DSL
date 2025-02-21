@@ -37,10 +37,10 @@ balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
 createHand: CREATE_HAND handName OPEN_BRACE players balances handConfig* CLOSE_BRACE;
 handConfig: holeCards | flop | communityCards | turn | river;
 holeCards: HOLE_CARDS COLON OPEN_BRACE hand COMMA? (hand COMMA?)* CLOSE_BRACE; // HOLE CARDS: { player: <cards>, player: <cards> }
-flop: FLOP COLON OPEN_BRACE cards COMMA? CLOSE_BRACE; // FLOP: {<cards>}
-communityCards: COMMUNITY_CARDS COLON OPEN_BRACE cards COMMA? CLOSE_BRACE; // COMMUNITY CARDS: {<cards>}
-turn: TURN COLON OPEN_BRACE card COMMA? CLOSE_BRACE; // TURN: {<card>}
-river: RIVER COLON OPEN_BRACE card COMMA? CLOSE_BRACE; // RIVER: {<card>}
+flop: FLOP COLON cards COMMA?; // FLOP: {<cards>}
+communityCards: COMMUNITY_CARDS COLON cards COMMA?; // COMMUNITY CARDS: {<cards>}
+turn: TURN COLON card COMMA?; // TURN: {<card>}
+river: RIVER COLON card COMMA?; // RIVER: {<card>}
 hand: playerName COLON cards; // <hand name>: <cards>
 cards: card (COMMA card)*;
 card: CARD;

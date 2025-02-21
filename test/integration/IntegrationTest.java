@@ -66,8 +66,6 @@ public class IntegrationTest {
 //        }
         Program program = (Program) parser.program().accept(visitor);
 
-
-
         // 1. assert statements
         assertEquals(3, program.getStatements().size());
         assertInstanceOf(CreatePlayer.class, program.getStatements().get(0));
@@ -116,9 +114,9 @@ public class IntegrationTest {
         Program program = (Program) parser.program().accept(visitor);
 
         tokens.fill();
-        for (Token token : tokens.getTokens()) {
-            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
-        }
+//        for (Token token : tokens.getTokens()) {
+//            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+//        }
 
         // 1. assert statements
         assertEquals(8, program.getStatements().size());
