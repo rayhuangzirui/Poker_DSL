@@ -9,6 +9,6 @@ import java.util.List;
 
 public interface IStrategy {
 
-    Action decideAction(GameState gm, Player player);
+    Action decideAction(GameState gm, Player player, int playerIndex);
 
 }

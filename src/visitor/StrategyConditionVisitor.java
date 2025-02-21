@@ -67,10 +67,15 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
         return true;
     }
 
+    /**
+     * Lookup the value of an attribute for a player
+     * @param attributeName the name of the attribute looking for
+     * @param player the player object
+     * @return the value of the attribute, null if not found
+     */
     private Integer lookupAttributePlayer(String attributeName, Player player) {
         //TODO
         return 1;
-
     }
 
 }
