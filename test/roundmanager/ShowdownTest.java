@@ -51,8 +51,13 @@ public class ShowdownTest extends RoundManagerTest {
         Arrays.fill(balances, 100);
         gsBuilder.setBalances(balances.clone());
 
-        gsBuilder.setPot(123);
+        float potSize = 123;
+        gsBuilder.setPot(potSize);
         gsBuilder.setStreet(Street.SHOWDOWN);
+
+        float[] maxWinnings = new float[players.length];
+        Arrays.fill(maxWinnings, potSize);
+        gsBuilder.setMaxWinnings(maxWinnings.clone());
 
         GameState gsInitial = gsBuilder.build();
         GameState gsFinal = rm.playRound(gsInitial);
@@ -72,6 +77,7 @@ public class ShowdownTest extends RoundManagerTest {
         p2.setAction(new Call(10));
 
         gsBuilder.setPot(123);
+        gsBuilder.setMaxWinnings(new float[]{123, 123});
         gsBuilder.setFlop(Card.MakeCards("AH 2D 3C"));
         gsBuilder.setTurn(new Card("KD"));
         gsBuilder.setRiver(new Card("QD"));
@@ -99,6 +105,7 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
         gsBuilder.setBalances(new float[]{100, 200, 300});
         gsBuilder.setPot(123);
+        gsBuilder.setMaxWinnings(new float[]{123, 123, 123});
         gsBuilder.setFlop(Card.MakeCards("AH 2D 3C"));
         gsBuilder.setTurn(new Card("KD"));
         gsBuilder.setRiver(new Card("QD"));

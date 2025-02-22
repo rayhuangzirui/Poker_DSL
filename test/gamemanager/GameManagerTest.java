@@ -155,6 +155,43 @@ public class GameManagerTest {
     }
 
     @Test
+    void test4PlayerFoldShowdown2() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.pushActions(new Action[] {
+                new Bet(10),
+                new Bet(20),
+                new Bet(30),
+                new Bet(40),
+        });
+        p2.setAction(new Call(20));
+        p3.setAction(new Call(30));
+        p4.setAction(new Call(40));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setHoleCards(Card.MakeCards("5S 5D AS AD 3C 3H 4H 4S"));
+        gsBuilder.setFlop(Card.MakeCards("AH AC 3S"));
+        gsBuilder.setTurn(new Card("KD"));
+        gsBuilder.setRiver(new Card("JH"));
+        gsBuilder.setBalances(new float[]{100, 200, 300, 400});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        GameState gsFinal = gm.playHand();
+
+        gsBuilder.setPot(290);
+        gsBuilder.setCurrentBet(40);
+        gsBuilder.setBalances(new float[]{290, 170, 240, 300});
+        gsBuilder.setFolded(new boolean[]{false, true, true, false});
+        gsBuilder.setWinnerIndex(0);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
+    }
+
+
+    @Test
     void test4PlayerShowdown() throws InvalidGameStateException, InvalidActionException {
         PlayerMock p3 = new PlayerMock();
         PlayerMock p4 = new PlayerMock();

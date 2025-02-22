@@ -38,6 +38,9 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         FiveCardHand winningHand = null;
         for (int i = 0; i < hands.length; i++) {
             FiveCardHand hand = hands[i];
+            if (hand == null) {
+                continue;
+            }
             if (winningHand == null || winningHand.compareTo(hand) < 0) {
                 winningHand = hand;
                 winners.clear();

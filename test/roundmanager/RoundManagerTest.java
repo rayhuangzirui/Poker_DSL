@@ -34,7 +34,7 @@ public class RoundManagerTest {
     }
 
     @Test
-    void testFold() throws InvalidGameStateException {
+    void testFold() throws InvalidGameStateException, InvalidActionException {
         // Initial game state
         gsBuilder.setPot(10);
         gsBuilder.setBalances(new float[]{100, 200});
@@ -42,7 +42,7 @@ public class RoundManagerTest {
 
         // Play round
         IRoundManager rm = new RoundManager();
-        GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
+        GameState gsFinal = rm.playRound(gsInitial);
 
         // Final Game State
         gsBuilder.setStreet(Street.ROUND_OVER);
@@ -172,12 +172,12 @@ public class RoundManagerTest {
     }
 
     @Test
-    void testBetReraiseFold() {
+    void testBetReraiseFold() throws InvalidGameStateException, InvalidActionException {
         p1.pushActions(new Action[]{new Bet(20), new Fold()});
         p2.setAction(new Bet(30));
 
         GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
-        GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
+        GameState gsFinal = rm.playRound(gsInitial);
 
         gsBuilder.setBalances(new float[]{80, 220});
         gsBuilder.setCurrentBet(30);
