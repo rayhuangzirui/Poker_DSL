@@ -21,7 +21,7 @@ public class GameState {
     float pot;
     float currentBet;
     Street street;
-    int winnerIndex;
+    int winnerIndex; // TODO add support for multiple winners
     Action[] actions;
     Deck deck;
 
