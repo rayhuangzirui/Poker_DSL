@@ -3,7 +3,6 @@ package libs;
 import player.IPlayer;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class GameState {
     public IPlayer[] getPlayers() {
@@ -127,12 +126,11 @@ public class GameState {
     }
 
     public float calcStrength(int playerIndex) {
-        //TODO Implement Strength Calculation
+        //TODO Implement Strength Calculation @Matthew
         return 100;
     }
 
     public float getBalance(int playerIndex) {
-        //TODO should be ok, just need to check for correctness
         return balances[playerIndex];
     }
 
