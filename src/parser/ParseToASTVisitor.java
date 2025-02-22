@@ -66,7 +66,9 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
         // Block statements: if, else-if, else
         IfConditional ifConditional = visitIfConditional(ctx.blockStatement().ifConditional());
         List<ElseIfConditional> elseIfConditionals = new ArrayList<>();
-
+        for (PokerParser.ElseIfConditionalContext elseIfConditionalContext : ctx.blockStatement().elseIfConditional()) {
+            elseIfConditionals.add(visitElseIfConditional(elseIfConditionalContext));
+        }
 
         ElseStatement elseStatement = visitElseStatement(ctx.blockStatement().elseStatement());
 
@@ -80,9 +82,6 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
         } else if (ifConditional != null && !elseIfConditionals.isEmpty() && elseStatement == null) {
             return new CreateStrategy(strategyName, ifConditional, elseIfConditionals);
         } else { // Only composite action
-            for (PokerParser.ElseIfConditionalContext elseIfConditionalContext : ctx.blockStatement().elseIfConditional()) {
-                elseIfConditionals.add(visitElseIfConditional(elseIfConditionalContext));
-            }
             CompositeAction compositeAction = visitCompositeAction(ctx.compositeAction());
             return new CreateStrategy(strategyName, compositeAction);
         }
@@ -163,34 +162,34 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
 
     @Override
     public ActionNode visitAction(PokerParser.ActionContext ctx) {
-        String action = ctx.getText();
-        if (action.equals("fold")) {
-            return new ActionNode(action);
-        } else if (action.equals("bet")) {
+//        String action = ctx.getText();
+        if (ctx.FOLD() != null) {
+            return new ActionNode(ctx.FOLD().getText());
+        } else if (ctx.BET() != null) {
             if (ctx.NUMBER() != null) {
-                return new ActionNode(action, Integer.parseInt(ctx.NUMBER().getText()));
+                return new ActionNode(ctx.BET().getText(), Integer.parseInt(ctx.NUMBER().getText()));
             } else {
                 // Should never happen or throw an exception if no number is provided
-                return new ActionNode(action);
+                return new ActionNode(ctx.BET().getText());
             }
-        } else if (action.equals("call")) {
+        } else if (ctx.CALL() != null) {
             if (ctx.NUMBER() != null && ctx.ANY_() != null) {
                 // should never happen or throw an exception
                 // throw new Exception("Cannot have both ANY and a number");
-                return new ActionNode(action, Integer.parseInt(ctx.NUMBER().getText())); // For now ignore ANY
+                return new ActionNode(ctx.CALL().getText(), Integer.parseInt(ctx.NUMBER().getText())); // For now ignore ANY
             } else if (ctx.NUMBER() != null && ctx.ANY_() == null) {
-                return new ActionNode(action, Integer.parseInt(ctx.NUMBER().getText()));
+                return new ActionNode(ctx.CALL().getText(), Integer.parseInt(ctx.NUMBER().getText()));
             } else if (ctx.NUMBER() == null && ctx.ANY_() != null) {
-                return new ActionNode(action, -1); // -1 for ANY
+                return new ActionNode(ctx.CALL().getText(), -1); // -1 for ANY
             } else {
-                return new ActionNode(action);
+                return new ActionNode(ctx.CALL().getText());
             }
-        } else if (action.equals("USE")) {
+        } else if (ctx.USE() != null) {
             if (ctx.strategyName() != null) {
-                return new ActionNode(action, ctx.strategyName().getText());
+                return new ActionNode(ctx.USE().getText(), ctx.strategyName().getText());
             } else {
                 // Should never happen or throw an exception
-                return new ActionNode(action);
+                return new ActionNode(ctx.USE().getText());
             }
         } else {
             return null; // Should never happen or throw an exception
@@ -344,11 +343,11 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
 
     @Override
     public EndCondition visitEndCondition(PokerParser.EndConditionContext ctx) {
-        String endCondition = ctx.getText();
-        if (endCondition.equals("max hands")) {
-            return new EndCondition(endCondition, Integer.parseInt(ctx.maxHands().NUMBER().getText()));
-        } else if (endCondition.equals("remaining players")) {
-            return new EndCondition(endCondition, Integer.parseInt(ctx.remainingPlayers().NUMBER().getText()));
+//        String endCondition = ctx.getText();
+        if (ctx.maxHands() != null) {
+            return new EndCondition(ctx.maxHands().getText(), Integer.parseInt(ctx.maxHands().NUMBER().getText()));
+        } else if (ctx.remainingPlayers() != null) {
+            return new EndCondition(ctx.remainingPlayers().getText(), Integer.parseInt(ctx.remainingPlayers().NUMBER().getText()));
         } else {
             return null; // Should never happen or throw an exception
         }

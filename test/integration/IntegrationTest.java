@@ -63,10 +63,10 @@ public class IntegrationTest {
         PokerParser parser = new PokerParser(tokens);
         // parse tree -> AST (program node with statement node)
         ParseToASTVisitor visitor = new ParseToASTVisitor();
-//        tokens.fill();
-//        for (Token token : tokens.getTokens()) {
-//            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
-//        }
+        tokens.fill();
+        for (Token token : tokens.getTokens()) {
+            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+        }
         Program program = (Program) parser.program().accept(visitor);
 
         // 1. assert statements
