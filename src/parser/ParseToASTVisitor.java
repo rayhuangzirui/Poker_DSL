@@ -343,11 +343,11 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
 
     @Override
     public EndCondition visitEndCondition(PokerParser.EndConditionContext ctx) {
-        String endCondition = ctx.getText();
-        if (endCondition.equals("max hands")) {
-            return new EndCondition(endCondition, Integer.parseInt(ctx.maxHands().NUMBER().getText()));
-        } else if (endCondition.equals("remaining players")) {
-            return new EndCondition(endCondition, Integer.parseInt(ctx.remainingPlayers().NUMBER().getText()));
+//        String endCondition = ctx.getText();
+        if (ctx.maxHands() != null) {
+            return new EndCondition(ctx.maxHands().getText(), Integer.parseInt(ctx.maxHands().NUMBER().getText()));
+        } else if (ctx.remainingPlayers() != null) {
+            return new EndCondition(ctx.remainingPlayers().getText(), Integer.parseInt(ctx.remainingPlayers().NUMBER().getText()));
         } else {
             return null; // Should never happen or throw an exception
         }

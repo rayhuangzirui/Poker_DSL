@@ -5,6 +5,9 @@ import ast.createGame.CreateGame;
 import ast.createHand.CreateHand;
 import ast.createPlayer.CreatePlayer;
 import ast.createStrategy.CreateStrategy;
+import ast.report.Report;
+import ast.simulateGames.SimulateGames;
+import ast.simulateHand.SimulateHands;
 import ast.useStrategy.UseStrategy;
 import evaluator.Evaluator;
 import gamemanager.GameManager;
@@ -133,7 +136,43 @@ public class IntegrationTest {
 //        CreateGame createGameStmt = (CreateGame) program.getStatements().get(6);
 
 
+    }
 
+    @Test
+    void testSimulateGameAndSimulateHandAndReport() throws InvalidGameStateException, IOException {
+        // 1. test input string
+        String input = new String(Files.readAllBytes(
+                Paths.get("test/resources/integration_test_input_3.txt")));
 
+        // string -> tokens
+        PokerLexer lexer = new PokerLexer(CharStreams.fromString(input));
+        // token -> token stream
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+        // token -> parse tree
+        PokerParser parser = new PokerParser(tokens);
+        // parse tree -> AST (program node with statement node)
+        ParseToASTVisitor visitor = new ParseToASTVisitor();
+        Program program = (Program) parser.program().accept(visitor);
+
+        tokens.fill();
+        for (Token token : tokens.getTokens()) {
+            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+        }
+
+        // 1. assert statements
+        assertEquals(12, program.getStatements().size());
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(0));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(1));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(2));
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(3));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(4));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(5));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(6));
+        assertInstanceOf(CreateGame.class, program.getStatements().get(7));
+        assertInstanceOf(CreateHand.class, program.getStatements().get(8));
+        assertInstanceOf(SimulateGames.class, program.getStatements().get(9));
+        assertInstanceOf(SimulateHands.class, program.getStatements().get(10));
+        assertInstanceOf(Report.class, program.getStatements().get(11));
     }
 }
