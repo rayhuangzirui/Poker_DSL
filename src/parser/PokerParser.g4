@@ -53,7 +53,7 @@ simulateHands: SIMULATE_HANDS OPEN_PAREN handName COMMA NUMBER CLOSE_PAREN; // S
 
 // Simulate Games
 simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN OPEN_BRACE endCondition (COMMA endCondition)? CLOSE_BRACE;
-endCondition: maxHands | remainingPlayers;
+endCondition: maxHands? remainingPlayers?;
 maxHands: MAX_HANDS COLON NUMBER; // max hands: <number>
 remainingPlayers: REMAINING_PLAYERS COLON NUMBER; // remaining players: <number>
 
