@@ -6,9 +6,15 @@ import ast.createStrategy.condition.CompositeCondition.LogicalOperator;
 import libs.GameState;
 import player.Player;
 
+import java.util.function.BiFunction;
+
 public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyConditionVisitor.ConditionContext, Boolean> {
 
-    public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState) {}
+    public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState, int playerIndex) {}
+
+    public enum BuiltInProperties {
+        STRENGTH, BALANCE, POTSIZE, CURRENTBET, POSITION, PROB;
+    }
 
     @Override
     public Boolean visit(CompositeCondition conditions, ConditionContext context) {
@@ -25,57 +31,74 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
 
     @Override
     public Boolean visit(Condition condition, ConditionContext context) {
-        Operator operator = condition.getOperator();
-        return true;
+        return condition.getOperator().accept(this, new ConditionContext(condition.getAttribute(), condition.getValue(), context.player(), context.gameState(), context.playerIndex()));
     }
 
     @Override
     public Boolean visit(EQ eq, ConditionContext context) {
-        //TODO
-        String attributeName = context.attribute.getName();
-
-        return true;
+        return compareAttributes(context, (a, b) -> a.equals(b));
     }
 
     @Override
     public Boolean visit(GT gt, ConditionContext context) {
-        //TODO
-        return true;
+        return compareAttributes(context, (a, b) -> a > b);
     }
 
     @Override
     public Boolean visit(GTE gte, ConditionContext context) {
-        //TODO
-        return true;
+        return compareAttributes(context, (a, b) -> a >= b);
     }
 
     @Override
     public Boolean visit(LT lt, ConditionContext context) {
-        //TODO
-        return true;
+        return compareAttributes(context, (a, b) -> a < b);
     }
 
     @Override
     public Boolean visit(LTE lte, ConditionContext context) {
-        //TODO
-        return true;
+        return compareAttributes(context, (a, b) -> a <= b);
     }
 
     @Override
     public Boolean visit(NEQ neq, ConditionContext context) {
-        //TODO
-        return true;
+        return compareAttributes(context, (a, b) -> !a.equals(b));
     }
 
-    /**
-     * Lookup the value of an attribute for a player
-     * @param attributeName the name of the attribute looking for
-     * @param player the player object
-     * @return the value of the attribute, null if not found
-     */
-    private Integer lookupAttributePlayer(String attributeName, Player player) {
-        //TODO
-        return 1;
+    private Boolean compareAttributes(ConditionContext context, BiFunction<Float, Float, Boolean> comparison) {
+        String attributeName = context.attribute().getName();
+        float value = (float) context.value();
+        Player player = context.player();
+        GameState gameState = context.gameState();
+
+        // If the attribute is found in the player attribute, return the comparison result (case-sensitive)
+        Integer attributeValuePlayer = player.getAttribute(attributeName);
+        if (attributeValuePlayer != null) {
+            return comparison.apply((float) attributeValuePlayer, value);
+        }
+
+        // compares the name with built-in properties
+        if (attributeName.equals(BuiltInProperties.STRENGTH.toString())) {
+            return comparison.apply(gameState.calcStrength(context.playerIndex), value);
+        } else if (attributeName.equals(BuiltInProperties.BALANCE.toString())) {
+            return comparison.apply(gameState.getBalance(context.playerIndex()), value);
+        } else if (attributeName.equals(BuiltInProperties.POTSIZE.toString())) {
+            return comparison.apply(gameState.getPot(), value);
+        } else if (attributeName.equals(BuiltInProperties.CURRENTBET.toString())) {
+            return comparison.apply(gameState.getCurrentBet(), value);
+        } else if (attributeName.equals(BuiltInProperties.POSITION.toString())) {
+            return comparison.apply((float) context.playerIndex(), value);
+        } else if (attributeName.equals(BuiltInProperties.PROB.toString())) {
+            return comparison.apply((float) Math.random(), value);
+        }
+
+        // Check again in the player attributes, but this time case-insensitive
+        attributeValuePlayer = player.getAttribute(attributeName.toLowerCase());
+        if (attributeValuePlayer != null) {
+            return comparison.apply((float) attributeValuePlayer, value);
+        }
+
+        // If the attribute is not defined return false as default
+        return false;
     }
 
 }

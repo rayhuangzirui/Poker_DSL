@@ -25,9 +25,10 @@ public class Player implements IPlayer {
         this.strategy = strategy;
     }
 
+    // store the attribute, in lowercase
     @Override
     public void addAttribute(String key, int value) {
-        attributes.put(key, value);
+        attributes.put(key.toLowerCase(), value);
     }
 
     @Override
@@ -40,8 +41,9 @@ public class Player implements IPlayer {
         return name;
     }
 
+    // return the value of the attribute, case-sensitive
     @Override
-    public int getAttribute(String key) {
+    public Integer getAttribute(String key) {
         return attributes.get(key);
     }
 

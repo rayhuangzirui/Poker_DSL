@@ -40,7 +40,7 @@ public class PlayerMock implements IPlayer {
     }
 
     @Override
-    public int getAttribute(String key) {
+    public Integer getAttribute(String key) {
         return 0;
     }
 

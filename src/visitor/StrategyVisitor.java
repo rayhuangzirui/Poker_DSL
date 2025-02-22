@@ -9,12 +9,11 @@ import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.CompositeCondition;
 import libs.*;
 import player.Player;
-import strategy.IStrategy;
 
 import java.util.List;
 
 public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyContext, Action> {
-    public record StrategyContext (GameState gameState, Player player) {}
+    public record StrategyContext (GameState gameState, Player player, int playerIndex) {}
 
     /**
      * Visit the CreateStrategy node and return the action that should be taken
@@ -76,7 +75,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
     private Boolean checkCondition(CompositeCondition compositeCondition, StrategyContext context) {
         StrategyConditionVisitor conditionalVisitor = new StrategyConditionVisitor();
-        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState()));
+        return compositeCondition.accept(conditionalVisitor, new StrategyConditionVisitor.ConditionContext(null, null, context.player(), context.gameState(), context.playerIndex()));
     }
 
     @Override
@@ -120,22 +119,42 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
         // If it represents an Action, assemble the action and return the action from the context
         Action action = assmbleAction(actionNode);
-        if (isActionValid(action, context)) {
-            return action;
-        }
-
-        return null;
+        return validAction(action, context);
     }
 
     /**
-     * Return the actual action that should be taken with the actual amount, with respect to the GameState and Player
+     * Given a user defined action, check if the action is valid based on the context
      * @param action the user defined action to be taken
      * @param context the StrategyContext, containing the GameState and Player (used for getting attributes)
-     * @return the actual action that should be taken with the actual amount, or null if the action is invalid
+     * @return the action that takes Or null if the action is invalid
      */
-    private Boolean isActionValid(Action action, StrategyContext context) {
-        // TODO
-        return true;
+    private Action validAction(Action action, StrategyContext context) {
+        GameState gameState = context.gameState();
+        float gameBet = gameState.getCurrentBet();
+        float playerBalance = gameState.getBalance(context.playerIndex());
+
+        if (action instanceof Bet) {
+            float betAmount = ((Bet) action).getAmount();
+            if (betAmount < gameBet) {
+                return null;
+            }
+            if (betAmount >= playerBalance) {
+                return new AllIn(0);
+            }
+        } else if (action instanceof Call) {
+            float callAmount = ((Call) action).getAmount();
+            if (callAmount == -1) {
+                return action;
+            }
+            if (callAmount < gameBet) {
+                return null;
+            }
+            if (callAmount > playerBalance) {
+                return new Call(playerBalance);
+            }
+        }
+
+        return action;
     }
 
     /**

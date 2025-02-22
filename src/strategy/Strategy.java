@@ -24,7 +24,7 @@ public class Strategy implements IStrategy {
     @Override
     public Action decideAction(GameState gm, Player player, int playerIndex) {
         StrategyVisitor visitor = new StrategyVisitor();
-        StrategyVisitor.StrategyContext context = new StrategyVisitor.StrategyContext(gm,player);
+        StrategyVisitor.StrategyContext context = new StrategyVisitor.StrategyContext(gm, player, playerIndex);
         return visitor.visit(ast,context);
 
     }
