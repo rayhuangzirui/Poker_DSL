@@ -32,8 +32,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         this.handRank = handRank;
     }
 
-    // TODO add support for tied pots
-    public static int DetermineWinners(FiveCardHand[] hands) {
+    public static Set<Integer> DetermineWinners(FiveCardHand[] hands) {
         Set<Integer> winners = new HashSet<>();
         FiveCardHand winningHand = null;
         for (int i = 0; i < hands.length; i++) {
@@ -49,10 +48,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
                 winners.add(i);
             }
         }
-        int[] ret = winners.stream()
-                .mapToInt(Integer::intValue)
-                .toArray();
-        return ret[0];
+        return winners;
     }
 
     public static FiveCardHand MakeBestHand(Card[] communityCards, Card[] holeCards) {
@@ -129,7 +125,6 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
     }
 
     private static FiveCardHand MakeQuads(Card[] cards) {
-        // TODO replace this if it doesn't work
         TreeMap<Rank, List<Card>> rankMap = new TreeMap<>(Collections.reverseOrder());
         for (Card card : cards) {
             rankMap.computeIfAbsent(card.getRank(), k -> new ArrayList<>()).add(card);

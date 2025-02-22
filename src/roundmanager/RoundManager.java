@@ -5,9 +5,7 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class RoundManager implements IRoundManager{
     int lastActionIndex;
@@ -225,9 +223,12 @@ public class RoundManager implements IRoundManager{
                 eligiblePlayers[i] = contestedAmount <= winnableAmount[i] && !gs.getFolded()[i];
             }
 
-            int winnerIndex = determineWinner(gs, eligiblePlayers);
-            gs.setWinnerIndex(winnerIndex);
-            gs.getBalances()[winnerIndex] += contestedAmount;
+            Set<Integer> winnerIndexes = determineWinner(gs, eligiblePlayers);
+            float winAmount = contestedAmount / winnerIndexes.size();
+            for (int winnerIndex : winnerIndexes) {
+                gs.setWinnerIndex(winnerIndex);
+                gs.getBalances()[winnerIndex] += winAmount;
+            }
 
             for (int i = 0; i < winnableAmount.length; i++) {
                 winnableAmount[i] -= contestedAmount;
@@ -236,7 +237,7 @@ public class RoundManager implements IRoundManager{
         }
     }
 
-    private int determineWinner(GameState gs, boolean[] eligiblePlayers) {
+    private Set<Integer> determineWinner(GameState gs, boolean[] eligiblePlayers) {
         FiveCardHand[] hands = new FiveCardHand[gs.getPlayers().length];
         Card[] communityCards = new Card[5];
         System.arraycopy(gs.getFlop(), 0, communityCards, 0, 3);
@@ -252,7 +253,6 @@ public class RoundManager implements IRoundManager{
             hands[i] = FiveCardHand.MakeBestHand(communityCards, holeCards);
         }
 
-        // TODO add support for multiple winners
         return FiveCardHand.DetermineWinners(hands);
     }
 
