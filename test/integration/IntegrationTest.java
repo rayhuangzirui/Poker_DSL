@@ -135,7 +135,6 @@ public class IntegrationTest {
         // 2. create game from AST
 //        CreateGame createGameStmt = (CreateGame) program.getStatements().get(6);
 
-
     }
 
     @Test
