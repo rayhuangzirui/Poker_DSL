@@ -7,8 +7,10 @@ import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
 import ast.createStrategy.condition.CompositeCondition;
+import evaluator.EvaluatorContext;
 import libs.*;
 import player.Player;
+import strategy.IStrategy;
 
 import java.util.List;
 
@@ -113,8 +115,14 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
         if (actionNode.getActionName().equalsIgnoreCase("use")) {
-            // TODO reference another strategy
-            return new Fold();
+            IStrategy referencedStrategy = EvaluatorContext.strategies.get(actionNode.getStrategyName());
+
+            // If referencing non-existing strategy, return a fold as default action
+            if (referencedStrategy == null) {
+                return new Fold();
+            }
+
+            return referencedStrategy.decideAction(context.gameState(), context.player(), context.playerIndex());
         }
 
         // If it represents an Action, assemble the action and return the action from the context
