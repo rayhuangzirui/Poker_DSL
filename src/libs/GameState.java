@@ -7,8 +7,38 @@ import roundmanager.HandRank;
 import java.util.*;
 
 public class GameState {
+    IPlayer[] players;
+    float[] maxWinnings; // Represents max amount player can win from pot
+    boolean[] folded;
+    boolean[] isAllIn;
+    float[] balances;
+    Card[] holeCards;
+    float SB;
+    float BB;
+    Card[] flop;
+    Card turn;
+    Card river;
+    float pot;
+    float currentBet;
+    Street street;
+    int winnerIndex;
+    Action[] actions;
+    Deck deck;
+
     public IPlayer[] getPlayers() {
         return players;
+    }
+
+    public void setPlayers(IPlayer[] players) {
+        this.players = players;
+    }
+
+    public float[] getMaxWinnings() {
+        return maxWinnings;
+    }
+
+    public void setMaxWinnings(float[] maxWinnings) {
+        this.maxWinnings = maxWinnings;
     }
 
     public boolean[] getFolded() {
@@ -19,8 +49,12 @@ public class GameState {
         this.folded = folded;
     }
 
-    public void setPlayers(IPlayer[] players) {
-        this.players = players;
+    public boolean[] getIsAllIn() {
+        return isAllIn;
+    }
+
+    public void setIsAllIn(boolean[] isAllIn) {
+        this.isAllIn = isAllIn;
     }
 
     public float[] getBalances() {
@@ -35,8 +69,8 @@ public class GameState {
         return holeCards;
     }
 
-    public void setHoleCards(Card[] hole_cards) {
-        this.holeCards = hole_cards;
+    public void setHoleCards(Card[] holeCards) {
+        this.holeCards = holeCards;
     }
 
     public float getSB() {
@@ -87,6 +121,14 @@ public class GameState {
         this.pot = pot;
     }
 
+    public float getCurrentBet() {
+        return currentBet;
+    }
+
+    public void setCurrentBet(float currentBet) {
+        this.currentBet = currentBet;
+    }
+
     public Street getStreet() {
         return street;
     }
@@ -111,14 +153,6 @@ public class GameState {
         this.actions = actions;
     }
 
-    public float getCurrentBet() {
-        return currentBet;
-    }
-
-    public void setCurrentBet(float currentBet) {
-        this.currentBet = currentBet;
-    }
-
     public Deck getDeck() {
         return deck;
     }
@@ -127,26 +161,13 @@ public class GameState {
         this.deck = deck;
     }
 
-    public float calcStrength(int playerIndex) {
-        Card[] communityCards = new Card[5];
-        System.arraycopy(getFlop(), 0, communityCards, 0, 3);
-        communityCards[3] = getTurn();
-        communityCards[4] = getRiver();
-        Card[] holeCards = new Card[2];
-        System.arraycopy(getHoleCards(), playerIndex * 2, holeCards, 0, 2);
-        FiveCardHand h = FiveCardHand.MakeBestHand(communityCards, holeCards);
-        return 100 * ((float) h.getHandRank().ordinal() / HandRank.ROYAL_FLUSH.ordinal());
-    }
-
-    public float getBalance(int playerIndex) {
-        return balances[playerIndex];
-    }
-
     @Override
     public GameState clone() {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
+        gs.setMaxWinnings(getMaxWinnings());
         gs.setFolded(getFolded());
+        gs.setIsAllIn(getIsAllIn());
         gs.setBalances(getBalances());
         gs.setHoleCards(getHoleCards());
         gs.setSB(getSB());
@@ -162,22 +183,6 @@ public class GameState {
         gs.setDeck(getDeck());
         return gs;
     }
-
-    IPlayer[] players;
-    boolean[] folded;
-    float[] balances;
-    Card[] holeCards;
-    float SB;
-    float BB;
-    Card[] flop;
-    Card turn;
-    Card river;
-    float pot;
-    float currentBet;
-    Street street;
-    int winnerIndex;
-    Action[] actions;
-    Deck deck;
 
     public static boolean Validate(GameState gs) {
         StringBuilder errors = new StringBuilder();
@@ -226,6 +231,21 @@ public class GameState {
             }
             duplicates.add(card);
         }
+    }
+
+    public float getBalance(int playerIndex) {
+        return balances[playerIndex];
+    }
+
+    public float calcStrength(int playerIndex) {
+        Card[] communityCards = new Card[5];
+        System.arraycopy(getFlop(), 0, communityCards, 0, 3);
+        communityCards[3] = getTurn();
+        communityCards[4] = getRiver();
+        Card[] holeCards = new Card[2];
+        System.arraycopy(getHoleCards(), playerIndex * 2, holeCards, 0, 2);
+        FiveCardHand h = FiveCardHand.MakeBestHand(communityCards, holeCards);
+        return 100 * ((float) h.getHandRank().ordinal() / HandRank.ROYAL_FLUSH.ordinal());
     }
 }
 

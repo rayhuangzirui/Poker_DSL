@@ -7,7 +7,9 @@ import java.util.Objects;
 
 public class GameStateBuilder {
     IPlayer[] players;
+    float[] maxWinnings; // Represents max amount player can win from pot
     boolean[] folded;
+    boolean[] isAllIn;
     float[] balances;
     Card[] holeCards;
     float SB;
@@ -30,12 +32,28 @@ public class GameStateBuilder {
         this.players = players;
     }
 
+    public float[] getMaxWinnings() {
+        return maxWinnings;
+    }
+
+    public void setMaxWinnings(float[] maxWinnings) {
+        this.maxWinnings = maxWinnings;
+    }
+
     public boolean[] getFolded() {
         return folded;
     }
 
     public void setFolded(boolean[] folded) {
         this.folded = folded;
+    }
+
+    public boolean[] getIsAllIn() {
+        return isAllIn;
+    }
+
+    public void setIsAllIn(boolean[] isAllIn) {
+        this.isAllIn = isAllIn;
     }
 
     public float[] getBalances() {
@@ -102,6 +120,14 @@ public class GameStateBuilder {
         this.pot = pot;
     }
 
+    public float getCurrentBet() {
+        return currentBet;
+    }
+
+    public void setCurrentBet(float currentBet) {
+        this.currentBet = currentBet;
+    }
+
     public Street getStreet() {
         return street;
     }
@@ -126,14 +152,6 @@ public class GameStateBuilder {
         this.actions = actions;
     }
 
-    public float getCurrentBet() {
-        return currentBet;
-    }
-
-    public void setCurrentBet(float currentBet) {
-        this.currentBet = currentBet;
-    }
-
     public Deck getDeck() {
         return deck;
     }
@@ -145,7 +163,9 @@ public class GameStateBuilder {
     public GameState build() throws InvalidGameStateException {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
+        gs.setMaxWinnings(Objects.requireNonNullElseGet(getMaxWinnings(), () -> new float[players.length]));
         gs.setFolded(Objects.requireNonNullElseGet(getFolded(), () -> new boolean[players.length]));
+        gs.setIsAllIn(Objects.requireNonNullElseGet(getIsAllIn(), () -> new boolean[players.length]));
         gs.setBalances(getBalances());
         gs.setHoleCards(getHoleCards());
         gs.setSB(getSB());
