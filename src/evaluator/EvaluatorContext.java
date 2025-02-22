@@ -1,11 +1,11 @@
 package evaluator;
 
-import ast.createHand.handConfig.HandConfig;
 import ast.simulateGames.EndCondition;
 import gamemanager.GameManager;
 import libs.GameState;
 import libs.GameStateBuilder;
 import player.IPlayer;
+import reporter.IReporter;
 import strategy.IStrategy;
 
 import java.util.ArrayList;
@@ -19,6 +19,8 @@ public class EvaluatorContext {
     private Map<String, GameState> games = new HashMap<>();
     private Map<String, List<GameState>> simulationResults = new HashMap<>();
     private Map<String, GameState> handStates = new HashMap<>();
+    private Map<String, List<GameState>> simulationHands = new HashMap<>();
+
 
 
     // add a player using the player's name as the key.
@@ -108,14 +110,56 @@ public class EvaluatorContext {
     }
 
     public void simulateHands(String handName, int numHands) {
-        // todo
+        GameState initialHand = handStates.get(handName);
+        if (initialHand == null) {
+            throw new RuntimeException("Hand state " + handName + " not found.");
+        }
+
+        List<GameState> endingHandStates = new ArrayList<>();
+
+        // For each simulation run:
+        for (int i = 0; i < numHands; i++) {
+            // clone the initial hand state to get a fresh copy.
+            GameState clonedHand = initialHand.clone();
+            // create a new GameManager with the cloned hand state.
+            GameManager gameManager = new GameManager(clonedHand);
+            try {
+                // simulate playing the hand.
+                GameState finalState = gameManager.playHand();
+                endingHandStates.add(finalState);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to simulate hand: " + e.getMessage());
+            }
+        }
+        simulationHands.put(handName, endingHandStates);
     }
 
-    public void generateReport(String gameName) {
-        // todo
-    }
+    public void generateReport(String name, IReporter reporter) {
+        GameState initialState;
+        GameState[] simulatedStatesArray;
 
-    public void performAction(String actionName, int value, Object strategy) {
-        // todo
+        if (handStates.containsKey(name)) { // Reporting a simulated hand
+            initialState = handStates.get(name);
+            List<GameState> simulatedHands = simulationHands.get(name);
+            if (simulatedHands == null || simulatedHands.isEmpty()) {
+                System.out.println("No simulated hand results for: " + name);
+                return;
+            }
+            simulatedStatesArray = simulatedHands.toArray(new GameState[0]);
+            System.out.println(reporter.reportSimulateHand(initialState, simulatedStatesArray));
+
+        } else if (games.containsKey(name)) { // Reporting a simulated game
+            initialState = games.get(name);
+            List<GameState> simulatedGames = simulationResults.get(name);
+            if (simulatedGames == null || simulatedGames.isEmpty()) {
+                System.out.println("No simulated game results for: " + name);
+                return;
+            }
+            simulatedStatesArray = simulatedGames.toArray(new GameState[0]);
+            System.out.println(reporter.reportSimulateGame(initialState, simulatedStatesArray));
+
+        } else {
+            System.out.println("No matching hand or game found for report: " + name);
+        }
     }
 }

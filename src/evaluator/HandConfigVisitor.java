@@ -17,8 +17,6 @@ import java.util.ArrayList;
 /**
  * HandConfigVisitor is a helper visitor that updates a GameStateBuilder
  * based on the hand configuration AST nodes provided in a CREATE HAND command.
- * It converts DSL card representations (as Strings) into runtime Card objects
- * and calls the corresponding setters on the builder.
  */
 public class HandConfigVisitor extends PokerBaseVisitor<GameStateBuilder, Void> {
 
