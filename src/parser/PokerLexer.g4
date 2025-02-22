@@ -55,8 +55,8 @@ ANY_: 'any' SPACE*;
 
 PLAYERS: 'Players' SPACE*;
 BALANCES: 'Balances' SPACE*;
-MAX_HANDS: 'max hands' SPACE*; // Used in Simulate Game
-REMAINING_PLAYERS: 'remaining players' SPACE*; // Used in Simulate Game
+MAX_HANDS: 'max hands' SPACE*;
+REMAINING_PLAYERS: 'remaining players' SPACE*;
 CARD : ('10' | [2-9] | [JQKA]) [CDHS];
 
 // Keywords for expressions
