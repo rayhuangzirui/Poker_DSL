@@ -1,6 +1,8 @@
 package libs;
 
 import player.IPlayer;
+import roundmanager.FiveCardHand;
+import roundmanager.HandRank;
 
 import java.util.*;
 
@@ -126,8 +128,14 @@ public class GameState {
     }
 
     public float calcStrength(int playerIndex) {
-        //TODO Implement Strength Calculation @Matthew
-        return 100;
+        Card[] communityCards = new Card[5];
+        System.arraycopy(getFlop(), 0, communityCards, 0, 3);
+        communityCards[3] = getTurn();
+        communityCards[4] = getRiver();
+        Card[] holeCards = new Card[2];
+        System.arraycopy(getHoleCards(), playerIndex * 2, holeCards, 0, 2);
+        FiveCardHand h = FiveCardHand.MakeBestHand(communityCards, holeCards);
+        return 100 * ((float) h.getHandRank().ordinal() / HandRank.ROYAL_FLUSH.ordinal());
     }
 
     public float getBalance(int playerIndex) {
