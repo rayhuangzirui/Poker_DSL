@@ -22,6 +22,8 @@ import libs.GameState;
 import libs.GameStateBuilder;
 import player.IPlayer;
 import player.Player;
+import reporter.IReporter;
+import reporter.Reporter;
 import strategy.IStrategy;
 import strategy.Strategy;
 import visitor.PokerVisitor;
@@ -186,7 +188,8 @@ public class PokerEvaluatorVisitor implements PokerVisitor<EvaluatorContext, Voi
     @Override
     public Void visit(Report report, EvaluatorContext ctx) {
         // generate a report for the game
-        ctx.generateReport(report.getGameName());
+        IReporter reporter = new Reporter();
+        ctx.generateReport(report.getGameName(), reporter);
         return null;
     }
 
