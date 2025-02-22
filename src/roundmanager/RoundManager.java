@@ -5,7 +5,6 @@ import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import player.IPlayer;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -20,7 +19,7 @@ public class RoundManager implements IRoundManager{
             throw new InvalidGameStateException(gs);
         }
         dealHoleCards(gs);
-        this.lastActionIndex = getFirstActionIndex(gs);
+        this.lastActionIndex = getNextActionIndex(gs, 0);
         betAmounts.clear();
         if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
             gs.setCurrentBet(0);
@@ -48,6 +47,8 @@ public class RoundManager implements IRoundManager{
     private void updateGameState(GameState gs, Action a, int index) throws InvalidActionException {
         if (a instanceof Fold) {
             playerFold(gs, a, index);
+        } else if (a instanceof AllIn) {
+            playerAllIn(gs, a, index);
         } else if (a instanceof Bet) {
             playerBet(gs, a, index);
         } else if (a instanceof Call) {
@@ -55,14 +56,20 @@ public class RoundManager implements IRoundManager{
         }
     }
 
-    private void dealHoleCards(GameState gs) {
-        Card[] holeCards = gs.getHoleCards();
-        for (int i = 0; i < holeCards.length; i++) {
-            if (holeCards[i] != null) {
-                continue;
-            }
-            holeCards[i] = gs.getDeck().deal();
+    private void playerFold(GameState gs, Action a, int index) throws InvalidActionException {
+        gs.getFolded()[index] = true;
+    }
+
+    private void playerAllIn(GameState gs, Action a, int index) throws InvalidActionException {
+        gs.getIsAllIn()[index] = true;
+        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float additionalBet = gs.getBalance(index);
+        float totalBet = prevBet + additionalBet;
+        if (gs.getCurrentBet() < totalBet) {
+            gs.setCurrentBet(totalBet);
+            this.lastActionIndex = getNextActionIndex(gs, index);
         }
+        putMoneyInPot(gs, additionalBet, index);
     }
 
     private void playerBet(GameState gs, Action a, int index) throws InvalidActionException {
@@ -76,10 +83,8 @@ public class RoundManager implements IRoundManager{
             throw new InvalidActionException(gs, a, "Bet amount is greater than player balance");
         }
 
-        gs.getBalances()[index] -= additionalBet;
-        gs.setPot(gs.getPot() + additionalBet);
+        putMoneyInPot(gs, additionalBet, index);
         gs.setCurrentBet(totalBet);
-        betAmounts.put(index, totalBet);
         this.lastActionIndex = index;
     }
 
@@ -95,13 +100,29 @@ public class RoundManager implements IRoundManager{
         if (gs.getBalances()[index] < additionalCall) {
             throw new InvalidActionException(gs, a, "Player balance is less than call amount");
         }
-        gs.getBalances()[index] -= additionalCall;
-        this.betAmounts.put(index, prevBet + additionalCall);
-        gs.setPot(gs.getPot() + additionalCall);
+        putMoneyInPot(gs, additionalCall, index);
     }
 
-    private void playerFold(GameState gs, Action a, int index) throws InvalidActionException {
-        gs.getFolded()[index] = true;
+    private void putMoneyInPot(GameState gs, float amount, int index) throws InvalidActionException {
+        gs.getBalances()[index] -= amount;
+        gs.setPot(gs.getPot() + amount);
+        betAmounts.put(index, betAmounts.getOrDefault(index, 0f) + amount);
+        for (int i = 0; i < gs.getPlayers().length; i++) {
+            if (gs.getFolded()[i]) {
+                continue;
+            }
+            gs.getMaxWinnings()[i] += Math.min(amount, gs.getBalance(i));
+        }
+    }
+
+    private void dealHoleCards(GameState gs) {
+        Card[] holeCards = gs.getHoleCards();
+        for (int i = 0; i < holeCards.length; i++) {
+            if (holeCards[i] != null) {
+                continue;
+            }
+            holeCards[i] = gs.getDeck().deal();
+        }
     }
 
     private int getFoldCount(GameState gs) {
@@ -114,13 +135,14 @@ public class RoundManager implements IRoundManager{
         return foldCount;
     }
 
-    private int getFirstActionIndex(GameState gs) throws InvalidGameStateException {
+    private int getNextActionIndex(GameState gs, int startIndex) {
         for (int i = 0; i < gs.getPlayers().length; i++) {
-            if (!gs.getFolded()[i]) {
-                return i;
+            int index = (startIndex + i) % gs.getPlayers().length;
+            if (!gs.getFolded()[index] && !gs.getIsAllIn()[index]) {
+                return index;
             }
         }
-        throw new InvalidGameStateException(gs, "All players are folded");
+        return -1;
     }
 
     private boolean shouldRoundEnd(GameState gs) {

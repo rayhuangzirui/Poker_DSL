@@ -51,7 +51,7 @@ public class RoundManagerTest {
         gsBuilder.setWinnerIndex(1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -86,7 +86,7 @@ public class RoundManagerTest {
         gsBuilder.setWinnerIndex(nPlayers - 1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -107,7 +107,7 @@ public class RoundManagerTest {
         gsBuilder.setWinnerIndex(0);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -125,7 +125,7 @@ public class RoundManagerTest {
         gsBuilder.setCurrentBet(30);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -146,7 +146,7 @@ public class RoundManagerTest {
         gsBuilder.setCurrentBet(30);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -168,7 +168,7 @@ public class RoundManagerTest {
         gsBuilder.setCurrentBet(30);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -187,7 +187,7 @@ public class RoundManagerTest {
         gsBuilder.setWinnerIndex(1);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -204,11 +204,11 @@ public class RoundManagerTest {
         gsBuilder.setStreet(Street.FLOP);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
-    void testConstantReraise() {
+    void testConstantReraise() throws InvalidGameStateException, InvalidActionException {
         p1.pushActions(new Action[]{
                 new Bet(10),
                 new Bet(30),
@@ -223,7 +223,7 @@ public class RoundManagerTest {
         });
 
         GameState gsInitial = Assertions.assertDoesNotThrow(gsBuilder::build);
-        GameState gsFinal = Assertions.assertDoesNotThrow(() -> rm.playRound(gsInitial));
+        GameState gsFinal = rm.playRound(gsInitial);
 
         gsBuilder.setBalances(new float[]{30, 130});
         gsBuilder.setPot(140);
@@ -231,7 +231,7 @@ public class RoundManagerTest {
         gsBuilder.setStreet(Street.FLOP);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -269,7 +269,7 @@ public class RoundManagerTest {
         gsBuilder.setStreet(Street.FLOP);
         GameState gsExpected = Assertions.assertDoesNotThrow(gsBuilder::build);
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test

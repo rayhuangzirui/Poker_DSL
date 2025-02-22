@@ -51,7 +51,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -75,7 +75,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -104,7 +104,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -151,7 +151,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -211,7 +211,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
 
@@ -236,7 +236,7 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 
     @Test
@@ -268,6 +268,6 @@ public class GameManagerTest {
         gsBuilder.setStreet(Street.ROUND_OVER);
         GameState gsExpected = gsBuilder.build();
 
-        CompareGameStatesNoCards(gsExpected, gsFinal);
+        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
     }
 }

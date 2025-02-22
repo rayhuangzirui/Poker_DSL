@@ -1,6 +1,6 @@
 package testutils;
 
-import libs.GameState;
+import libs.*;
 import org.junit.jupiter.api.Assertions;
 
 import java.util.HashSet;
@@ -12,17 +12,26 @@ public class TestUtils {
         if (!excludedFields.contains("players")) {
             Assertions.assertArrayEquals(expected.getPlayers(), actual.getPlayers(), "Players are not equal");
         }
+        if (!excludedFields.contains("maxWinnings")) {
+            Assertions.assertArrayEquals(expected.getMaxWinnings(), actual.getMaxWinnings(),  "Max winnings are not equal");
+        }
         if (!excludedFields.contains("folded")) {
             Assertions.assertArrayEquals(expected.getFolded(), actual.getFolded(), "Folded arrays are not equal");
+        }
+        if (!excludedFields.contains("isAllIn")) {
+            Assertions.assertArrayEquals(expected.getIsAllIn(), actual.getIsAllIn(), "All in arrays are not equal");
         }
         if (!excludedFields.contains("balances")) {
             Assertions.assertArrayEquals(expected.getBalances(), actual.getBalances(), "Balances are not equal");
         }
-        if (!excludedFields.contains("pot")) {
-            Assertions.assertEquals(expected.getPot(), actual.getPot(), "Pot value is not equal");
+        if (!excludedFields.contains("holeCards")) {
+            Assertions.assertArrayEquals(expected.getHoleCards(), actual.getHoleCards(), "Hole cards are not equal");
         }
-        if (!excludedFields.contains("street")) {
-            Assertions.assertEquals(expected.getStreet(), actual.getStreet(), "Street is not equal");
+        if (!excludedFields.contains("SB")) {
+            Assertions.assertEquals(expected.getSB(), actual.getSB(), "SB is not equal");
+        }
+        if (!excludedFields.contains("BB")) {
+            Assertions.assertEquals(expected.getBB(), actual.getBB(), "BB is not equal");
         }
         if (!excludedFields.contains("flop")) {
             Assertions.assertArrayEquals(expected.getFlop(), actual.getFlop(), "Flop cards are not equal");
@@ -37,14 +46,20 @@ public class TestUtils {
         if (!excludedFields.contains("river")) {
             Assertions.assertEquals(expected.getRiver(), actual.getRiver(), "River cards are not equal");
         }
+        if (!excludedFields.contains("pot")) {
+            Assertions.assertEquals(expected.getPot(), actual.getPot(), "Pot value is not equal");
+        }
+        if (!excludedFields.contains("currentBet")) {
+            Assertions.assertEquals(expected.getCurrentBet(), actual.getCurrentBet(), "Current bet value is not equal");
+        }
+        if (!excludedFields.contains("street")) {
+            Assertions.assertEquals(expected.getStreet(), actual.getStreet(), "Street is not equal");
+        }
         if (!excludedFields.contains("winnerIndex")) {
             Assertions.assertEquals(expected.getWinnerIndex(), actual.getWinnerIndex(), "Winner index is not equal");
         }
         if (!excludedFields.contains("actions")) {
             Assertions.assertArrayEquals(expected.getActions(), actual.getActions(), "Actions are not equal");
-        }
-        if (!excludedFields.contains("currentBet")) {
-            Assertions.assertEquals(expected.getCurrentBet(), actual.getCurrentBet(), "Current bet value is not equal");
         }
     }
 
@@ -56,8 +71,8 @@ public class TestUtils {
         CompareGameStates(expected, actual, new HashSet<>(List.of(excludedFields)));
     }
 
-    public static void CompareGameStatesNoCards(GameState expected, GameState actual) {
-        Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river"}));
+    public static void CompareGameStatesNoCardsNoAllIn(GameState expected, GameState actual) {
+        Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river", "holeCards", "maxWinnings", "isAllIn"}));
         CompareGameStates(expected, actual, excludedFields);
     }
 }
