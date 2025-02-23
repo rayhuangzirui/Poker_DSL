@@ -23,10 +23,10 @@ public class RoundManager implements IRoundManager{
             gs.setCurrentBet(0);
         }
 
-        // TODO: temporarily fix infinite loop
-        for (int i= 0; i < gs.getPlayers().length; i++) {
-            putMoneyInPot(gs, 10, i);
-        }
+//        // TODO: temporarily fix infinite loop
+//        for (int i= 0; i < gs.getPlayers().length; i++) {
+//            putMoneyInPot(gs, 10, i);
+//        }
 
         int i = lastActionIndex;
         do {
