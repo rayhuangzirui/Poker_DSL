@@ -171,19 +171,18 @@ public class IntegrationTest {
     }
 
     // test hangs
-//    @Test()
-//    @Timeout(value = 1, unit = TimeUnit.SECONDS)
-//    void testMultipleStrategiesPerPlayer() throws IOException {
-//        // players switch strategies based on game state
-//        List<String> expectedOutputs = new ArrayList<>(List.of(
-//                "Win rate:",
-//                "Average gain/loss:",
-//                "Player1",
-//                "Player2",
-//                "Showdown rate:"
-//        ));
-//        testDSLIncludesOutputs("integration_test_input_9.txt", expectedOutputs);
-//    }
+    @Test()
+    void testMultipleStrategiesPerPlayer() throws IOException {
+        // players switch strategies based on game state
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Player1",
+                "Player2",
+                "Showdown rate:"
+        ));
+        testDSLIncludesOutputs("integration_test_input_9.txt", expectedOutputs);
+    }
 
     @Test
     void testInvalidActionFallback() throws IOException {

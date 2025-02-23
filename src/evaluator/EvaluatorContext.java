@@ -49,7 +49,7 @@ public class EvaluatorContext {
         IPlayer[] gamePlayers = new IPlayer[playerNames.size()];
         float[] gameBalances = new float[balances.size()];
         for (int i = 0; i < playerNames.size(); i++) {
-            IPlayer p = getPlayer(playerNames.get(i));
+            IPlayer p = players.get(playerNames.get(i));
             // if player not found
             if (p == null) {
                 throw new RuntimeException("Player " + playerNames.get(i) + " not found.");
@@ -79,10 +79,10 @@ public class EvaluatorContext {
             return;
         }
         for (EndCondition endCondition : conditions) {
-            String conditionName = endCondition.getName().toLowerCase().strip();
-            if (conditionName.equals("maxhands")) {
+            String conditionName = endCondition.getName().toLowerCase().replaceAll("\\s+", "");
+            if (conditionName.contains("maxhands")) {
                 gameManager.setMaxHands(endCondition.getValue());
-            } else if (conditionName.equals("maxplayers")) {
+            } else if (conditionName.contains("maxplayers")) {
                 gameManager.setMaxPlayers(endCondition.getValue());
             }
         }
