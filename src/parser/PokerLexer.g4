@@ -51,6 +51,7 @@ FOLD: 'fold' SPACE*;
 BET: 'bet' SPACE*;
 CALL: 'call' SPACE*;
 USE: 'USE' SPACE*;
+SET: 'SET' SPACE*;
 ANY_: 'any' SPACE*;
 
 PLAYERS: 'Players' SPACE*;
@@ -91,6 +92,10 @@ GTE: '>=';
 LTE: '<=';
 EQ: '==';
 NEQ: '!=';
+PLUS: '+';
+MINUS: '-';
+MUL: '*';
+DIV: '/';
 
 OR_: 'OR';
 AND_: 'AND';

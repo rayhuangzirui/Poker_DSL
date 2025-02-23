@@ -13,6 +13,7 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.action.Expression;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
 import ast.simulateGames.EndCondition;
@@ -162,7 +163,6 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
 
     @Override
     public ActionNode visitAction(PokerParser.ActionContext ctx) {
-//        String action = ctx.getText();
         if (ctx.FOLD() != null) {
             return new ActionNode(ctx.FOLD().getText());
         } else if (ctx.BET() != null) {
@@ -191,9 +191,33 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
                 // Should never happen or throw an exception
                 return new ActionNode(ctx.USE().getText());
             }
-        } else {
+        } else if (ctx.SET() != null) {
+            if (ctx.attribute() != null && ctx.NUMBER() != null) {
+                return new ActionNode(ctx.SET().getText(), ctx.attribute().getText(), Integer.parseInt(ctx.NUMBER().getText()));
+            } else if (ctx.attribute() != null && ctx.exp() != null) {
+                return new ActionNode(ctx.SET().getText(), ctx.attribute().getText(), visitExp(ctx.exp()));
+            } else {
+                return null; // Should never happen or throw an exception
+            }
+        }
+
+        else {
             return null; // Should never happen or throw an exception
         }
+    }
+
+    @Override
+    public Expression visitExp(PokerParser.ExpContext ctx) {
+        String attributeName = ctx.attribute().getText();
+        Expression.ArithmeticOperator operator = switch (ctx.arithOperator().getText()) {
+            case "+" -> Expression.ArithmeticOperator.ADD;
+            case "-" -> Expression.ArithmeticOperator.SUB;
+            case "*" -> Expression.ArithmeticOperator.MUL;
+            case "/" -> Expression.ArithmeticOperator.DIV;
+            default -> null; // Should never happen or throw an exception
+        };
+        int value = Integer.parseInt(ctx.NUMBER().getText());
+        return new Expression(attributeName, operator, value);
     }
 
     @Override
