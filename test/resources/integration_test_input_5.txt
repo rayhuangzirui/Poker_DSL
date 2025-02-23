@@ -1,0 +1,23 @@
+CREATE PLAYER Bob {
+    patience: 5,
+    aggressiveness: 3,
+}
+
+CREATE STRATEGY SimpleStrat {
+    if (patience > 2) {
+        bet 10
+    } else {
+        fold
+    }
+}
+
+USE STRATEGY (Bob, SimpleStrat)
+
+CREATE HAND h1 {
+    Players: Bob
+    Balances: 100
+}
+
+SIMULATE HANDS (h1, 1)
+
+REPORT h1

@@ -1,0 +1,43 @@
+CREATE PLAYER Alice {
+    aggressiveness: 8,
+    patience: 3,
+}
+
+CREATE PLAYER Bob {
+    aggressiveness: 4,
+    patience: 7,
+}
+
+CREATE PLAYER Charlie {
+    aggressiveness: 6,
+    patience: 5,
+}
+
+CREATE STRATEGY Aggressive {
+    if (aggressiveness > 6) {
+        bet 20
+    } else {
+        call 10
+    }
+}
+
+CREATE STRATEGY Conservative {
+    if (patience > 5) {
+        call 10
+    } else {
+        fold
+    }
+}
+
+USE STRATEGY (Alice, Aggressive)
+USE STRATEGY (Bob, Conservative)
+USE STRATEGY (Charlie, Aggressive)
+
+CREATE HAND h1 {
+    Players: Alice, Bob, Charlie
+    Balances: 100, 100, 100
+}
+
+SIMULATE HANDS (h1, 100)
+
+REPORT h1
