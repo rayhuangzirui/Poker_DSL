@@ -2,6 +2,8 @@ package reporter;
 
 import libs.GameState;
 import libs.Street;
+import player.IPlayer;
+import player.Player;
 
 public class Reporter implements IReporter {
     @Override
@@ -12,32 +14,35 @@ public class Reporter implements IReporter {
 
         StringBuilder report = new StringBuilder();
 
+
+        IPlayer[] players = initialGameState.getPlayers();
+
         // 1. win rate
         double[] winRates = computeAvgWinRates(simulatedGameStates);
         report.append("Win rate:\n");
         for (int i = 0; i < winRates.length; i++) {
-            report.append(String.format("Player %d: %.2f\n", i + 1, winRates[i]));
+            report.append(String.format("%s: %.2f\n", players[i].getName(), winRates[i]));
         }
 
         // 2. average gain/loss
         float[] avgGains = computeAvgGains(initialGameState, simulatedGameStates);
         report.append("\nAverage gain/loss:\n");
         for (int i = 0; i < avgGains.length; i++) {
-            report.append(String.format("Player %d: %.2f\n", i + 1, avgGains[i]));
+            report.append(String.format("%s: %.2f\n", players[i].getName(), avgGains[i]));
         }
 
         // 3. fold rate
         double[] foldRates = computeAvgFoldRates(simulatedGameStates);
         report.append("\nFold rate:\n");
         for (int i = 0; i < foldRates.length; i++) {
-            report.append(String.format("Player %d: %.2f\n", i + 1, foldRates[i]));
+            report.append(String.format("%s: %.2f\n", players[i].getName(), foldRates[i]));
         }
 
         // 4. showdown rate
         double[] showdownRates = computeAvgShowDownRates(simulatedGameStates);
         report.append("\nShowdown rate:\n");
         for (int i = 0; i < showdownRates.length; i++) {
-            report.append(String.format("Player %d: %.2f\n", i + 1, showdownRates[i]));
+            report.append(String.format("%s: %.2f\n", players[i].getName(), showdownRates[i]));
         }
 
         return report.toString();
