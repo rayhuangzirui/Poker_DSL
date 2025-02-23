@@ -31,7 +31,7 @@ logicalOperator: OR_ | AND_;
 createGame: CREATE_GAME gameName OPEN_BRACE gameConfig CLOSE_BRACE; // CREATE GAME <game name> {<block>}
 gameConfig: players COMMA? balances COMMA?; // Players: <player>, <player> Balances: <balance>, <balance>
 players: PLAYERS COLON playerName (COMMA playerName)*; // Players: <player>, <player>
-balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
+balances: BALANCES COLON (NUMBER COMMA)* NUMBER; // Balances: <balance>, <balance>
 
 // Create Hand
 createHand: CREATE_HAND handName OPEN_BRACE players balances handConfig* CLOSE_BRACE;
