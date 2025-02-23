@@ -53,6 +53,8 @@ CALL: 'call' SPACE*;
 USE: 'USE' SPACE*;
 SET: 'SET' SPACE*;
 ANY_: 'any' SPACE*;
+OR_: 'OR' SPACE*;
+AND_: 'AND' SPACE*;
 
 PLAYERS: 'Players' SPACE*;
 BALANCES: 'Balances' SPACE*;
@@ -97,8 +99,7 @@ MINUS: '-';
 MUL: '*';
 DIV: '/';
 
-OR_: 'OR';
-AND_: 'AND';
+
 
 
 STMT_NEWLINE_IN_EXP: [\r\n]+ -> channel(HIDDEN);

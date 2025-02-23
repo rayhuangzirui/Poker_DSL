@@ -150,4 +150,41 @@ public class ParserTest {
         assertInstanceOf(SimulateHands.class, program.getStatements().get(10));
         assertInstanceOf(Report.class, program.getStatements().get(11));
     }
+
+    @Test
+    void testMultiPlayerGame() throws InvalidGameStateException, IOException {
+        // 1. test input string
+        String input = new String(Files.readAllBytes(
+                Paths.get("test/resources/integration_test_input_6.txt")));
+
+        // string -> tokens
+        PokerLexer lexer = new PokerLexer(CharStreams.fromString(input));
+        // token -> token stream
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+
+        // token -> parse tree
+        PokerParser parser = new PokerParser(tokens);
+        // parse tree -> AST (program node with statement node)
+        ParseToASTVisitor visitor = new ParseToASTVisitor();
+        tokens.fill();
+        for (Token token : tokens.getTokens()) {
+            System.out.println(token.getText() + " -> " + PokerParser.VOCABULARY.getSymbolicName(token.getType()));
+        }
+        Program program = (Program) parser.program().accept(visitor);
+
+
+        // 1. assert statements
+        assertEquals(11, program.getStatements().size());
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(0));
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(1));
+        assertInstanceOf(CreatePlayer.class, program.getStatements().get(2));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(3));
+        assertInstanceOf(CreateStrategy.class, program.getStatements().get(4));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(5));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(6));
+        assertInstanceOf(UseStrategy.class, program.getStatements().get(7));
+        assertInstanceOf(CreateHand.class, program.getStatements().get(8));
+        assertInstanceOf(SimulateHands.class, program.getStatements().get(9));
+        assertInstanceOf(Report.class, program.getStatements().get(10));
+    }
 }
