@@ -77,10 +77,6 @@ COMMUNITY_CARDS: 'COMMUNITY CARDS' SPACE*;
 TURN: 'TURN' SPACE*;
 RIVER: 'RIVER' SPACE*;
 
-// Basic tokens inside expressions
-NAME: [A-Za-z][A-Za-z0-9]*; // Variable names, player names, strategy names, game names, hand names, etc.
-NUMBER: [0-9]+;
-
 OPEN_PAREN: '(';
 CLOSE_PAREN: ')';
 COLON: ':';
@@ -95,6 +91,9 @@ NEQ: '!=';
 OR_: 'OR';
 AND_: 'AND';
 
+// Basic tokens inside expressions
+NAME: [A-Za-z][_A-Za-z0-9]*; // Variable names, player names, strategy names, game names, hand names, etc.
+NUMBER: [0-9]+;
 
 STMT_NEWLINE_IN_EXP: [\r\n]+ -> channel(HIDDEN);
 

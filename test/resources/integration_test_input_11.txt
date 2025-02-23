@@ -1,0 +1,34 @@
+CREATE PLAYER Player1 {
+    aggressiveness: 5,
+}
+
+CREATE PLAYER Player2 {
+    aggressiveness: 5,
+}
+
+CREATE STRATEGY TieStrategy {
+    if (strength > 50) {
+        bet 10
+    } else {
+        call any
+    }
+}
+
+USE STRATEGY (Player1, TieStrategy)
+USE STRATEGY (Player2, TieStrategy)
+
+CREATE HAND h1 {
+    Players: Player1, Player2
+    Balances: 100, 100
+    HOLE CARDS: {
+        Player1: AC,AD
+        Player2: AH,AS
+    }
+    FLOP: KH,KD,KC
+    TURN: 2H
+    RIVER: 3H
+}
+
+SIMULATE HANDS (h1, 10)
+
+REPORT h1

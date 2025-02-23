@@ -39,6 +39,16 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * 1. simpleIntegrationTest: 2 players, basic report
+ * 2. testPlayerAttributeAndStrategy: 1 player, basic strategy
+ * 3. testMultiplePlayersWithStrategies: 3 players, different betting strategy
+ * 4. testStrategyDelegation: nested strategy delegation
+ * 5. testCustomHoleCardsAndCommunityCards: predefined cards for royal flush
+ * 6. testMultipleStrategiesPerPlayer: Players switch strategies
+ * 7. testInvalidActionFallback: invalid betting amounts
+ * 8. testTieAndSplitting: tie, split pot
+ */
 public class IntegrationTest {
     protected ByteArrayOutputStream outContent;
     protected PrintStream originalOut = System.out;
@@ -196,5 +206,17 @@ public class IntegrationTest {
                 "Player2"
         ));
         testDSLIncludesOutputs("integration_test_input_10.txt", expectedOutputs);
+    }
+
+    @Test
+    void testTieAndSplitting() throws IOException {
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Player1: 0.5",
+                "Player2: 0.5",
+                "Average gain/loss:",
+                "Player1: 0.0"
+        ));
+        testDSLIncludesOutputs("integration_test_input_11.txt", expectedOutputs);
     }
 }
