@@ -1,0 +1,39 @@
+CREATE PLAYER Alice {
+    aggressiveness: 8,
+    patience: 3,
+}
+
+CREATE PLAYER Bob {
+    aggressiveness: 4,
+    patience: 7,
+}
+
+CREATE STRATEGY Moderate {
+    if (strength < 5) {
+        fold
+    } else {
+        call 5
+    }
+}
+
+CREATE STRATEGY Complex {
+    if (strength < 10) {
+        fold
+    } else if (value > 30) {
+        USE Moderate
+    } else {
+        call 10
+    }
+}
+
+USE STRATEGY (Alice, Complex)
+USE STRATEGY (Bob, Moderate)
+
+CREATE HAND h1 {
+    Players: Alice, Bob
+    Balances: 200, 200
+}
+
+SIMULATE HANDS (h1, 20)
+
+REPORT h1

@@ -1,0 +1,29 @@
+CREATE PLAYER Player1 {
+    aggressiveness: 9,
+}
+
+CREATE PLAYER Player2 {
+    aggressiveness: 1,
+}
+
+CREATE STRATEGY InvalidBets {
+    if (strength > 50) {
+        bet 1000
+    } else if (aggressiveness > 5) {
+        bet 500
+    } else {
+        call any
+    }
+}
+
+USE STRATEGY (Player1, InvalidBets)
+USE STRATEGY (Player2, InvalidBets)
+
+CREATE HAND h1 {
+    Players: Player1, Player2
+    Balances: 100, 100
+}
+
+SIMULATE HANDS (h1, 5)
+
+REPORT h1

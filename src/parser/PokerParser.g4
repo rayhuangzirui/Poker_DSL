@@ -23,7 +23,9 @@ elseStatement: ELSE OPEN_BRACE compositeAction CLOSE_BRACE;
 compositeAction: action (OR_ action)*;
 condition: attribute operator NUMBER;
 attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement
+
 action: FOLD | (BET NUMBER) | (CALL (NUMBER | ANY_)) | (USE strategyName) | (SET OPEN_PAREN attribute COMMA (NUMBER | exp ) CLOSE_PAREN);
+
 operator: GT | LT | GTE | LTE | EQ | NEQ;
 logicalOperator: OR_ | AND_;
 exp: (attribute arithOperator NUMBER) | (NUMBER arithOperator attribute);
@@ -33,7 +35,7 @@ arithOperator: PLUS | MINUS | MUL | DIV;
 createGame: CREATE_GAME gameName OPEN_BRACE gameConfig CLOSE_BRACE; // CREATE GAME <game name> {<block>}
 gameConfig: players COMMA? balances COMMA?; // Players: <player>, <player> Balances: <balance>, <balance>
 players: PLAYERS COLON playerName (COMMA playerName)*; // Players: <player>, <player>
-balances: BALANCES COLON NUMBER COMMA NUMBER; // Balances: <balance>, <balance>
+balances: BALANCES COLON (NUMBER COMMA)* NUMBER; // Balances: <balance>, <balance>
 
 // Create Hand
 createHand: CREATE_HAND handName OPEN_BRACE players balances handConfig* CLOSE_BRACE;
@@ -54,7 +56,7 @@ useStrategy: USE_STRATEGY OPEN_PAREN playerName COMMA strategyName CLOSE_PAREN; 
 simulateHands: SIMULATE_HANDS OPEN_PAREN handName COMMA NUMBER CLOSE_PAREN; // SIMULATE HANDS (<hand name, number>)
 
 // Simulate Games
-simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN OPEN_BRACE endCondition (COMMA endCondition)? CLOSE_BRACE;
+simulateGames: SIMULATE_GAMES OPEN_PAREN gameName COMMA NUMBER CLOSE_PAREN (OPEN_BRACE endCondition (COMMA endCondition)? CLOSE_BRACE)?;
 endCondition: maxHands? remainingPlayers?;
 maxHands: MAX_HANDS COLON NUMBER; // max hands: <number>
 remainingPlayers: REMAINING_PLAYERS COLON NUMBER; // remaining players: <number>

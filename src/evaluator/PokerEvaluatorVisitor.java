@@ -12,6 +12,7 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.action.Expression;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
 import ast.simulateGames.EndCondition;
@@ -192,6 +193,11 @@ public class PokerEvaluatorVisitor implements PokerVisitor<EvaluatorContext, Voi
         // generate a report for the game
         IReporter reporter = new Reporter();
         ctx.generateReport(report.getGameName(), reporter);
+        return null;
+    }
+
+    @Override
+    public Void visit(Expression expression, EvaluatorContext param) {
         return null;
     }
 

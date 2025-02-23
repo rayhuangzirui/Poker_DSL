@@ -1,0 +1,27 @@
+CREATE PLAYER Bob {
+   patience: 5,
+}
+
+CREATE PLAYER Jones {
+   patience: 3,
+}
+
+CREATE STRATEGY myStrat {
+    if (strength > 0) {
+        bet 10
+    } else {
+        call 20
+    }
+}
+
+USE STRATEGY (Bob, myStrat)
+USE STRATEGY (Jones, myStrat)
+
+CREATE HAND h1 {
+    Players: Bob, Jones
+    Balances: 100, 200
+}
+
+SIMULATE HANDS (h1, 10)
+
+REPORT h1

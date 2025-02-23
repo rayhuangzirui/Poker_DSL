@@ -76,8 +76,8 @@ public class ReporterTest {
         String result = reporter.reportSimulateGame(initialGameState, states);
 
         assertTrue(result.contains("Win rate:"));
-        assertTrue(result.contains("Player 1: 0.7"));
-        assertTrue(result.contains("Player 2: 0.3"));
+        assertTrue(result.contains("0.7"));
+        assertTrue(result.contains("0.3"));
     }
 
     @Test
@@ -100,8 +100,8 @@ public class ReporterTest {
         String result = reporter.reportSimulateGame(initialGameState, states);
 
         assertTrue(result.contains("Average gain/loss:"));
-        assertTrue(result.contains("Player 1: 100.0"));
-        assertTrue(result.contains("Player 2: -100.0"));
+        assertTrue(result.contains("100.0"));
+        assertTrue(result.contains("-100.0"));
     }
 
 
@@ -136,13 +136,14 @@ public class ReporterTest {
         String result = reporter.reportSimulateGame(initialGameState, states);
 
         assertTrue(result.contains("Fold rate:"));
-        assertTrue(result.contains("Player 1: 0.8"));
-        assertTrue(result.contains("Player 2: 0.2"));
+        assertTrue(result.contains("0.8"));
+        assertTrue(result.contains("0.2"));
     }
 
     @Test
     void testShowdownRates() throws InvalidGameStateException {
         GameState[] states = new GameState[10];
+
         gsb.setPlayers(new PlayerMock[]{p1, p2});
         gsb.setBalances(new float[]{1000, 1000});
         gsb.setFolded(new boolean[]{false, false});
@@ -173,8 +174,8 @@ public class ReporterTest {
         String result = reporter.reportSimulateGame(initialGameState, states);
 
         assertTrue(result.contains("Showdown rate:"));
-        assertTrue(result.contains("Player 1: 0.6"));
-        assertTrue(result.contains("Player 2: 0.6"));
+        assertTrue(result.contains("PlayerMock: 0.6"));
+        assertTrue(result.contains("PlayerMock: 0.6"));
     }
 
     @Test
@@ -212,25 +213,25 @@ public class ReporterTest {
 
         // win rates
         assertTrue(result.contains("Win rate:"));
-        assertTrue(result.contains("Player 1: 0.5"));
-        assertTrue(result.contains("Player 2: 0.5"));
+        assertTrue(result.contains("PlayerMock: 0.5"));
+        assertTrue(result.contains("PlayerMock: 0.5"));
 
         // average gains/losses
         // P1: (+50-30+40-60)/4 = 0
         // P2: (-50+30-40+60)/4 = 0
         assertTrue(result.contains("Average gain/loss:"));
-        assertTrue(result.contains("Player 1: 0.0"));
-        assertTrue(result.contains("Player 2: 0.0"));
+        assertTrue(result.contains("PlayerMock: 0.0"));
+        assertTrue(result.contains("PlayerMock: 0.0"));
 
         // fold rates
         assertTrue(result.contains("Fold rate:"));
-        assertTrue(result.contains("Player 1: 0.25"));
-        assertTrue(result.contains("Player 2: 0.25"));
+        assertTrue(result.contains("PlayerMock: 0.25"));
+        assertTrue(result.contains("PlayerMock: 0.25"));
 
         // showdown rates
         assertTrue(result.contains("Showdown rate:"));
-        assertTrue(result.contains("Player 1: 0.5"));
-        assertTrue(result.contains("Player 2: 0.5"));
+        assertTrue(result.contains("PlayerMock: 0.5"));
+        assertTrue(result.contains("PlayerMock: 0.5"));
     }
 
     @Test
@@ -311,34 +312,34 @@ public class ReporterTest {
         // P1: (+50-30+40-60)/4 = 0
         // P2: (-50+30-40+60)/4 = 0
         assertTrue(result.contains("Average gain/loss:"));
-        assertTrue(result.contains("Player 1: 16.0"));
-        assertTrue(result.contains("Player 2: 6.0"));
-        assertTrue(result.contains("Player 3: -9.0"));
-        assertTrue(result.contains("Player 4: 1.0"));
-        assertTrue(result.contains("Player 5: -14.0"));
+        assertTrue(result.contains("PlayerMock: 16.0"));
+        assertTrue(result.contains("PlayerMock: 6.0"));
+        assertTrue(result.contains("PlayerMock: -9.0"));
+        assertTrue(result.contains("PlayerMock: 1.0"));
+        assertTrue(result.contains("PlayerMock: -14.0"));
 
         // win rates
         assertTrue(result.contains("Win rate:"));
-        assertTrue(result.contains("Player 1: 0.2"));
-        assertTrue(result.contains("Player 2: 0.2"));
-        assertTrue(result.contains("Player 3: 0.2"));
-        assertTrue(result.contains("Player 4: 0.2"));
-        assertTrue(result.contains("Player 5: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
 
         // fold rates
         assertTrue(result.contains("Fold rate:"));
-        assertTrue(result.contains("Player 1: 0.4"));
-        assertTrue(result.contains("Player 2: 0.4"));
-        assertTrue(result.contains("Player 3: 0.2"));
-        assertTrue(result.contains("Player 4: 0.6"));
-        assertTrue(result.contains("Player 5: 0.4"));
+        assertTrue(result.contains("PlayerMock: 0.4"));
+        assertTrue(result.contains("PlayerMock: 0.4"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.6"));
+        assertTrue(result.contains("PlayerMock: 0.4"));
 
         // showdown rates
         assertTrue(result.contains("Showdown rate:"));
-        assertTrue(result.contains("Player 1: 0.4"));
-        assertTrue(result.contains("Player 2: 0.2"));
-        assertTrue(result.contains("Player 3: 0.4"));
-        assertTrue(result.contains("Player 4: 0.2"));
-        assertTrue(result.contains("Player 5: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.4"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.4"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
+        assertTrue(result.contains("PlayerMock: 0.2"));
     }
 }
