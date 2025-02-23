@@ -114,7 +114,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
     public Action visit(ActionNode actionNode, StrategyContext context) {
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
-        if (actionNode.getActionName().equalsIgnoreCase("use")) {
+        if (actionNode.getActionName().strip().equalsIgnoreCase("use")) {
             IStrategy referencedStrategy = EvaluatorContext.strategies.get(actionNode.getStrategyName());
 
             // If referencing non-existing strategy, return a fold as default action
