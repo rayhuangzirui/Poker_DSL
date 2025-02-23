@@ -39,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class IntegrationTest {
     protected ByteArrayOutputStream outContent;
+    protected PrintStream originalOut = System.out;
 
     protected String executeDSL(String inputFileName) throws IOException {
         if (inputFileName == null) {
@@ -59,6 +60,7 @@ public class IntegrationTest {
         IEvaluator evaluator = new Evaluator();
         System.setOut(new PrintStream(outContent));
         evaluator.evaluate(program);
+        System.setOut(originalOut);
         String output = outContent.toString();
         return output;
     }
