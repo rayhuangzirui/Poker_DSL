@@ -22,6 +22,12 @@ public class RoundManager implements IRoundManager{
         if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
             gs.setCurrentBet(0);
         }
+
+        // TODO: temporarily fix infinite loop
+        for (int i= 0; i < gs.getPlayers().length; i++) {
+            putMoneyInPot(gs, 10, i);
+        }
+
         int i = lastActionIndex;
         do {
             if (shouldRoundEnd(gs)) {
