@@ -1,12 +1,15 @@
 package evaluator;
 
-import org.junit.jupiter.api.Test;
 
+import org.junit.jupiter.api.BeforeEach;
 
 public class EvaluatorTest {
-    @Test
-    void test1() {
-        IEvaluator evaluator = new Evaluator();
-        // TODO
+    private IEvaluator evaluator;
+    private EvaluatorContext ctx;
+
+    @BeforeEach
+    void setUp() {
+        evaluator = new Evaluator();
+        ctx = new EvaluatorContext();
     }
 }

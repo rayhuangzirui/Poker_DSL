@@ -75,6 +75,9 @@ public class EvaluatorContext {
     // hole cards, community cards (flop,turn, river), sb, bb
 
     private void applyEndConditions(GameManager gameManager, List<EndCondition> conditions) {
+        if (conditions == null){
+            return;
+        }
         for (EndCondition endCondition : conditions) {
             String conditionName = endCondition.getName().toLowerCase().strip();
             if (conditionName.equals("maxhands")) {
