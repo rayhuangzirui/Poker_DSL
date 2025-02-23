@@ -11,6 +11,7 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.action.Expression;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
 import ast.simulateGames.EndCondition;
@@ -201,6 +202,11 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(Report report, T t) {
+        return null;
+    }
+
+    @Override
+    public U visit(Expression expression, T param) {
         return null;
     }
 }
