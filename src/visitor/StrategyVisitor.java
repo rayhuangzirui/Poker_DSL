@@ -173,7 +173,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
      * @return the assembled Action.
      */
     private Action assmbleAction(ActionNode actionNode) {
-        String name = actionNode.getActionName();
+        String name = actionNode.getActionName().strip();
         int value = actionNode.getValue();
         if (name.equalsIgnoreCase("call")) {
             return new Call(value);
