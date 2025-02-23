@@ -55,6 +55,9 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
         if (cs.getElseStatement() != null) {
             cs.getElseStatement().accept(this, param);
         }
+        if (cs.getCompositeAction() != null) {
+            cs.getCompositeAction().accept(this, param);
+        }
         return null;
     }
 
@@ -126,6 +129,9 @@ public class PokerBaseVisitor<T, U> implements PokerVisitor<T, U> {
 
     @Override
     public U visit(ActionNode a, T param) {
+        if (a.getExpression() != null) {
+            a.getExpression().accept(this, param);
+        }
         return null;
     }
 

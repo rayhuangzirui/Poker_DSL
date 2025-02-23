@@ -23,7 +23,9 @@ elseStatement: ELSE OPEN_BRACE compositeAction CLOSE_BRACE;
 compositeAction: action (OR_ action)*;
 condition: attribute operator NUMBER;
 attribute: NAME; // <attribute>, e.g. aggressiveness, patience, risk_tolerance etc. must be defined at the CREATE PLAYER statement
-action: FOLD | BET NUMBER | CALL (NUMBER | ANY_) | USE strategyName | SET OPEN_PAREN attribute COMMA (NUMBER | exp ) CLOSE_PAREN;
+
+action: FOLD | (BET NUMBER) | (CALL (NUMBER | ANY_)) | (USE strategyName) | (SET OPEN_PAREN attribute COMMA (NUMBER | exp ) CLOSE_PAREN);
+
 operator: GT | LT | GTE | LTE | EQ | NEQ;
 logicalOperator: OR_ | AND_;
 exp: (attribute arithOperator NUMBER) | (NUMBER arithOperator attribute);
