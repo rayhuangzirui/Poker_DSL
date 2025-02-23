@@ -56,18 +56,26 @@ public class IntegrationTest {
         ParseToASTVisitor astVisitor = new ParseToASTVisitor(); // parse tree -> AST
         Program program = (Program) parser.program().accept(astVisitor);
         tokens.fill();
-
         IEvaluator evaluator = new Evaluator();
+
+        // 1. store original output channel
+        PrintStream originalOut = System.out;
         System.setOut(new PrintStream(outContent));
         evaluator.evaluate(program);
         System.setOut(originalOut);
         String output = outContent.toString();
+        // 2. restore original output channel
+        System.setOut(originalOut);
+
         return output;
     }
 
     protected void testDSLIncludesOutputs(String inputFileName, List<String> expectedOutputs) throws IOException {
         String output = executeDSL(inputFileName);
         String lowercaseOutput = output.toLowerCase();
+
+        // 1. debug
+//        System.out.println(output);
 
         for (String expectedOutput : expectedOutputs) {
             if (!lowercaseOutput.contains(expectedOutput.toLowerCase())) {
@@ -95,8 +103,42 @@ public class IntegrationTest {
                 "Win rate:",
                 "Average gain/loss:",
                 "Fold rate:",
-                "Showdown rate:"
+                "Showdown rate:",
+                "Bob",
+                "Jones"
         ));
+
         testDSLIncludesOutputs("integration_test_input_4.txt", expectedOutputs);
     }
+
+    @Test
+    void testPlayerAttributeAndStrategy() throws IOException {
+        // 1. creates 1 player with attributes,
+        // 2. use a simple strategy
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Showdown rate:",
+                "Bob"
+        ));
+        testDSLIncludesOutputs("integration_test_input_5.txt", expectedOutputs);
+    }
+
+    @Test
+    void testMultiplePlayersWithStrategies() throws IOException {
+        // 1. creating multiple players with different strategies
+        // 2. simulate 100 hands
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Showdown rate:",
+                "Alice",
+                "Bob",
+                "Charlie"
+        ));
+        testDSLIncludesOutputs("integration_test_input_6.txt", expectedOutputs);
+    }
+
 }
