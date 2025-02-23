@@ -29,7 +29,6 @@ import strategy.Strategy;
 import visitor.PokerVisitor;
 
 import java.util.List;
-import java.util.Map;
 
 public class PokerEvaluatorVisitor implements PokerVisitor<EvaluatorContext, Void> {
 
@@ -109,6 +108,9 @@ public class PokerEvaluatorVisitor implements PokerVisitor<EvaluatorContext, Voi
         List<ast.createHand.handConfig.HandConfig> configs = createHand.getHandConfigs();
         if (configs != null) {
             for (ast.createHand.handConfig.HandConfig config : configs) {
+                if (config == null) {
+                    continue;
+                }
                 // delegate processing of each hand config to a helper visitor that updates the builder
                 config.accept(new HandConfigVisitor(builder), builder);
             }

@@ -10,7 +10,7 @@ import ast.simulateGames.SimulateGames;
 import ast.simulateHand.SimulateHands;
 import ast.useStrategy.UseStrategy;
 import evaluator.Evaluator;
-import gamemanager.GameManager;
+import evaluator.IEvaluator;
 import libs.GameState;
 import libs.GameStateBuilder;
 import libs.exceptions.InvalidGameStateException;
@@ -18,34 +18,73 @@ import mock.PlayerMock;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import parser.ParseToASTVisitor;
 import parser.PokerLexer;
 import parser.PokerParser;
 import player.Player;
-import reporter.Reporter;
-import roundmanager.RoundManager;
 import strategy.Strategy;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class IntegrationTest {
-    private Evaluator evaluator;
-    private GameManager gameManager;
-    private RoundManager roundManager;
-    private Reporter reporter;
+    protected ByteArrayOutputStream outContent;
+
+    protected String executeDSL(String inputFileName) throws IOException {
+        if (inputFileName == null) {
+            throw new IllegalArgumentException("Input file name cannot be null");
+        }
+        if (!inputFileName.endsWith(".txt")) {
+            System.err.println("Warning: input text file does not end with .txt: " + inputFileName);
+        }
+        String input = new String(Files.readAllBytes(
+                Paths.get("test/resources/" + inputFileName)));
+        PokerLexer lexer = new PokerLexer(CharStreams.fromString(input)); // string -> tokens
+        CommonTokenStream tokens = new CommonTokenStream(lexer); // token -> token stream
+        PokerParser parser = new PokerParser(tokens); // token -> parse tree
+        ParseToASTVisitor astVisitor = new ParseToASTVisitor(); // parse tree -> AST
+        Program program = (Program) parser.program().accept(astVisitor);
+        tokens.fill();
+
+        IEvaluator evaluator = new Evaluator();
+        System.setOut(new PrintStream(outContent));
+        evaluator.evaluate(program);
+        String output = outContent.toString();
+        return output;
+    }
+
+    protected void testDSLIncludesOutputs(String inputFileName, List<String> expectedOutputs) throws IOException {
+        String output = executeDSL(inputFileName);
+        String lowercaseOutput = output.toLowerCase();
+
+        for (String expectedOutput : expectedOutputs) {
+            if (!lowercaseOutput.contains(expectedOutput.toLowerCase())) {
+                Assertions.fail("Output did not contain expected string:\n" + expectedOutput + "\nOutput was:\n" + output);
+            }
+        }
+    }
+
+    protected void testDSLExactOutputs(String inputFileName, String expectedOutput) throws IOException {
+        String output = executeDSL(inputFileName);
+        String lowercaseOutput =  output.toLowerCase().strip();
+        if (!lowercaseOutput.equals(expectedOutput.toLowerCase().strip())) {
+            Assertions.fail("Expected output to be:\n" + expectedOutput + "\nOutput was:\n" + output);
+        }
+    }
 
     @BeforeEach
     void setup() {
-        evaluator = new Evaluator();
-        gameManager = new GameManager();
-        roundManager = new RoundManager();
-        reporter = new Reporter();
+        outContent = new ByteArrayOutputStream();
     }
 
     @Test
@@ -173,5 +212,16 @@ public class IntegrationTest {
         assertInstanceOf(SimulateGames.class, program.getStatements().get(9));
         assertInstanceOf(SimulateHands.class, program.getStatements().get(10));
         assertInstanceOf(Report.class, program.getStatements().get(11));
+    }
+
+    @Test
+    void simpleIntegrationTest() throws IOException {
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Showdown rate:"
+        ));
+        testDSLIncludesOutputs("integration_test_input_4.txt", expectedOutputs);
     }
 }
