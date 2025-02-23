@@ -1,0 +1,37 @@
+CREATE PLAYER Player1 {
+    aggressiveness: 7,
+    balance: 100,
+}
+
+CREATE PLAYER Player2 {
+    aggressiveness: 3,
+    balance: 100,
+}
+
+CREATE STRATEGY LowStack {
+    if (balance < 50) {
+        fold
+    } else {
+        call any
+    }
+}
+
+CREATE STRATEGY HighStack {
+    if (balance > 150) {
+        call any
+    } else {
+        USE LowStack
+    }
+}
+
+USE STRATEGY (Player1, HighStack)
+USE STRATEGY (Player2, HighStack)
+
+CREATE GAME g1 {
+    Players: Player1, Player2
+    Balances: 200, 50
+}
+
+SIMULATE GAMES (g1, 10)
+
+REPORT g1

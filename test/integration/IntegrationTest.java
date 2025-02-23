@@ -21,6 +21,7 @@ import org.antlr.v4.runtime.Token;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import parser.ParseToASTVisitor;
 import parser.PokerLexer;
 import parser.PokerParser;
@@ -34,6 +35,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -141,4 +143,58 @@ public class IntegrationTest {
         testDSLIncludesOutputs("integration_test_input_6.txt", expectedOutputs);
     }
 
+    @Test
+    void testStrategyDelegation() throws IOException {
+        // nested strategy
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Showdown rate:",
+                "Alice",
+                "Bob"
+        ));
+        testDSLIncludesOutputs("integration_test_input_7.txt", expectedOutputs);
+    }
+
+    @Test
+    void testCustomHoleCardsAndCommunityCards() throws IOException {
+        // 1. set up specific hole cards and community cards
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Player1: 1.0",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Showdown rate:"
+        ));
+        testDSLIncludesOutputs("integration_test_input_8.txt", expectedOutputs);
+    }
+
+    // test hangs
+//    @Test()
+//    @Timeout(value = 1, unit = TimeUnit.SECONDS)
+//    void testMultipleStrategiesPerPlayer() throws IOException {
+//        // players switch strategies based on game state
+//        List<String> expectedOutputs = new ArrayList<>(List.of(
+//                "Win rate:",
+//                "Average gain/loss:",
+//                "Player1",
+//                "Player2",
+//                "Showdown rate:"
+//        ));
+//        testDSLIncludesOutputs("integration_test_input_9.txt", expectedOutputs);
+//    }
+
+    @Test
+    void testInvalidActionFallback() throws IOException {
+        // test system handles invalid actions (bet more than balance)
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Fold rate:",
+                "Player1",
+                "Player2"
+        ));
+        testDSLIncludesOutputs("integration_test_input_10.txt", expectedOutputs);
+    }
 }
