@@ -31,7 +31,7 @@ public class Deck {
 
     public Card deal() {
         List<Card> cards = this.deal(1);
-        return cards.getFirst();
+        return cards.get(0);
     }
 
     public void shuffle() {

@@ -145,7 +145,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         }
 
         // Find kicker
-        bestHand.add(rankMap.firstEntry().getValue().getFirst());
+        bestHand.add(rankMap.firstEntry().getValue().get(0));
         return new FiveCardHand(bestHand.toArray(Card[]::new), HandRank.QUADS);
     }
 
@@ -191,15 +191,15 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
                 straight.clear();
             }
             lastRank = rank;
-            straight.add(entry.getValue().getFirst());
+            straight.add(entry.getValue().get(0));
             if (straight.size() >= 5) {
                 FiveCardHand ret = new FiveCardHand(straight.toArray(new Card[0]), HandRank.STRAIGHT);
                 return ret;
             }
         }
         // Special case where Ace is bottom of straight
-        if (straight.size() == 4 && straight.getLast().getRank() == Rank.TWO && rankMap.containsKey(Rank.ACE)) {
-            straight.add(rankMap.get(Rank.ACE).getFirst());
+        if (straight.size() == 4 && straight.get(straight.size()-1).getRank() == Rank.TWO && rankMap.containsKey(Rank.ACE)) {
+            straight.add(rankMap.get(Rank.ACE).get(0));
             FiveCardHand ret = new FiveCardHand(straight.toArray(new Card[0]), HandRank.STRAIGHT);
             return ret;
         }
@@ -360,7 +360,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         for (int n : matchSizes) {
             List<Card> highMatch1 = CreateHighestMatch(rankMap1, n);
             List<Card> highMatch2 = CreateHighestMatch(rankMap2, n);
-            int comparison = highMatch1.getFirst().getRank().compareTo(highMatch2.getFirst().getRank());
+            int comparison = highMatch1.get(0).getRank().compareTo(highMatch2.get(0).getRank());
             if (comparison != 0) {
                 return comparison;
             }
