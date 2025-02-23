@@ -9,6 +9,7 @@ import ast.createPlayer.CreatePlayer;
 import ast.createStrategy.*;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.action.Expression;
 import ast.createStrategy.condition.*;
 import ast.report.Report;
 import ast.simulateGames.EndCondition;
@@ -46,4 +47,6 @@ public interface PokerVisitor<T,U> {
     U visit(EndCondition endCondition, T param);
     U visit(CommunityCards communityCards, T param);
     U visit(Report report, T Param);
+
+    U visit(Expression expression, T param);
 }
