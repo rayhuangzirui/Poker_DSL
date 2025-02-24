@@ -1,0 +1,43 @@
+CREATE PLAYER Player1 {
+    aggressiveness: 7,
+    patience: 5,
+}
+
+CREATE PLAYER Player2 {
+    aggressiveness: 3,
+    patience: 10,
+}
+
+CREATE STRATEGY LowStack {
+    if (patience > 1) {
+        SET (patience, patience - 1)
+        bet 10 OR call any
+    } else if (balance < 100) {
+        call any
+    } else {
+        call 5
+    }
+}
+
+CREATE STRATEGY HighStack {
+    if (STRENGTH > 1) {
+        bet 10 OR call any
+    } else {
+        USE LowStack
+    }
+}
+
+USE STRATEGY (Player1, HighStack)
+USE STRATEGY (Player2, HighStack)
+
+CREATE GAME g1 {
+    Players: Player1, Player2
+    Balances: 200, 50
+}
+
+SIMULATE GAMES (g1, 10) {
+    max hands: 10
+    remaining players: 1
+}
+
+REPORT g1
