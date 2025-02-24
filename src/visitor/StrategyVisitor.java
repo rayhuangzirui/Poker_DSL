@@ -168,6 +168,8 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
             float betAmount = ((Bet) action).getAmount();
             if (betAmount < gameBet) {
                 return null;
+            } else if (betAmount == gameBet) {
+                return new Call(gameBet);
             }
             if (betAmount >= playerBalance) {
                 return new AllIn();
