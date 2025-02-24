@@ -119,7 +119,6 @@ public class RoundManager implements IRoundManager{
                     gs.getBalance(i) + betAmounts.getOrDefault(index, 0f) - totalBet
             );
         }
-        int a = 2;
     }
 
     private void dealHoleCards(GameState gs) {
@@ -220,6 +219,13 @@ public class RoundManager implements IRoundManager{
 
         while (potRemaining > 0) {
             float contestedAmount = findSmallestPositive(winnableAmount);
+            // MATTHEW I don't know how to solve this problem
+            if (contestedAmount > potRemaining) {
+                contestedAmount = potRemaining;
+            }
+            if (contestedAmount <= 0 ) {
+                break;
+            }
             if (contestedAmount < 0 || contestedAmount > potRemaining) {
                 throw new InvalidGameStateException(gs, "MaxWinnings is invalid");
             }

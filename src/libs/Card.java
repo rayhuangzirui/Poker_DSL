@@ -3,7 +3,7 @@ package libs;
 import java.util.Arrays;
 import java.util.Objects;
 
-public class Card implements Comparable<Card> {
+public class Card implements Comparable<Card>, Cloneable {
     private final Rank rank;
     private final Suit suit;
 
@@ -58,5 +58,11 @@ public class Card implements Comparable<Card> {
             return suit.ordinal() - o.suit.ordinal();
         }
         return Integer.compare(rank.ordinal(), o.rank.ordinal());
+    }
+
+    @Override
+    public Card clone() {
+        Card clone = new Card(getRank(), getSuit());
+        return clone;
     }
 }

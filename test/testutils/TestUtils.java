@@ -75,4 +75,9 @@ public class TestUtils {
         Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river", "holeCards", "maxWinnings", "isAllIn"}));
         CompareGameStates(expected, actual, excludedFields);
     }
+
+    public static void CompareGameStatesNoCards(GameState expected, GameState actual) {
+        Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river", "holeCards"}));
+        CompareGameStates(expected, actual, excludedFields);
+    }
 }

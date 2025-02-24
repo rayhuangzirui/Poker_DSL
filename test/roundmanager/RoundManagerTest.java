@@ -11,7 +11,9 @@ import player.IPlayer;
 import mock.PlayerMock;
 import static testutils.TestUtils.*;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 
 public class RoundManagerTest {
@@ -20,6 +22,41 @@ public class RoundManagerTest {
     protected PlayerMock p2;
     protected GameStateBuilder gsBuilder;
     protected IRoundManager rm;
+
+    void testAllIn(float[] startBalances, float[] endBalances, int[] allInIndex, boolean[] isAllIn, float[] maxWinnings) throws InvalidGameStateException, InvalidActionException {
+        PlayerMock[] players = new PlayerMock[startBalances.length];
+        for (int i = 0; i < startBalances.length; i++) {
+            float b = startBalances[i];
+            PlayerMock p = new PlayerMock();
+            p.setAction(new Call(b));
+            players[i] = p;
+        }
+        for (int i : allInIndex) {
+            players[i].setAction(new AllIn());
+        }
+
+        gsBuilder.setPlayers(players);
+        gsBuilder.setBalances(startBalances.clone());
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+
+        gsBuilder.setStreet(Street.FLOP);
+        float pot = 0;
+        float maxBet = 0;
+        for (int i = 0; i < endBalances.length; i++) {
+            float bet = startBalances[i] - endBalances[i];
+            maxBet = Math.max(maxBet, bet);
+            pot += bet;
+        }
+        gsBuilder.setPot(pot);
+        gsBuilder.setCurrentBet(maxBet);
+        gsBuilder.setBalances(endBalances);
+        gsBuilder.setIsAllIn(isAllIn);
+        gsBuilder.setMaxWinnings(maxWinnings);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
 
     @BeforeEach
     public void setUp() {
@@ -373,5 +410,84 @@ public class RoundManagerTest {
         }
         Assertions.assertEquals(myCard1, holeCards[0]);
         Assertions.assertEquals(myCard2, holeCards[3]);
+    }
+
+//    @Test
+    void testSimpleAllIn() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new AllIn());
+        p2.setAction(new Call(100));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2});
+        gsBuilder.setBalances(new float[]{100, 200});
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+
+        gsBuilder.setStreet(Street.FLOP);
+        gsBuilder.setPot(200);
+        gsBuilder.setCurrentBet(100);
+        gsBuilder.setBalances(new float[]{0, 100});
+        gsBuilder.setFolded(new boolean[]{false, false});
+        gsBuilder.setIsAllIn(new  boolean[]{true, false});
+        gsBuilder.setMaxWinnings(new float[]{200, 200});
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+//    @Test
+    void test3PlayerAllIn() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        p1.setAction(new AllIn());
+        p2.setAction(new Call(100));
+        p3.setAction(new Call(100));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
+        gsBuilder.setBalances(new float[]{100, 200, 300});
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+
+        gsBuilder.setStreet(Street.FLOP);
+        gsBuilder.setPot(300);
+        gsBuilder.setCurrentBet(100);
+        gsBuilder.setBalances(new float[]{0, 100, 200});
+        gsBuilder.setFolded(new boolean[]{false, false, false});
+        gsBuilder.setIsAllIn(new  boolean[]{true, false, false});
+        gsBuilder.setMaxWinnings(new float[]{300, 300, 300});
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+//    @Test
+    void testAllInReopenAction() throws InvalidGameStateException, InvalidActionException {
+        testAllIn(
+                new float[]{200, 100, 300},
+                new float[]{100, 0, 200},
+                new int[]{1},
+                new boolean[]{false, true, false},
+                new float[]{300, 300, 300}
+        );
+    }
+
+//    @Test
+    void testMultiAllIn() throws InvalidGameStateException, InvalidActionException {
+        testAllIn(
+                new float[]{300, 200, 100, 200, 300},
+                new float[]{100, 0, 0, 0, 100},
+                new int[]{1},
+                new boolean[]{false, true, true, true, false},
+                new float[]{900, 900, 500, 900, 900}
+        );
+    }
+
+//    @Test
+    void testMultiAllIn2() throws InvalidGameStateException, InvalidActionException {
+        testAllIn(
+                new float[]{500, 100, 500, 200, 500},
+                new float[]{300, 0, 300, 0, 300},
+                new int[]{1, 3},
+                new boolean[]{false, true, false, true, false},
+                new float[]{800, 500, 800, 800, 800}
+        );
     }
 }

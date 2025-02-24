@@ -164,23 +164,23 @@ public class GameState {
     @Override
     public GameState clone() {
         GameState gs = new GameState();
-        gs.setPlayers(getPlayers());
+        gs.setPlayers(Arrays.copyOf(getPlayers(), getPlayers().length));
         gs.setMaxWinnings(getMaxWinnings());
         gs.setFolded(getFolded());
         gs.setIsAllIn(getIsAllIn());
         gs.setBalances(getBalances());
-        gs.setHoleCards(getHoleCards());
+        gs.setHoleCards(Arrays.copyOf(getHoleCards(), getHoleCards().length));
         gs.setSB(getSB());
         gs.setBB(getBB());
-        gs.setFlop(getFlop());
+        gs.setFlop(getFlop() != null ? Arrays.copyOf(getFlop(), getFlop().length) : getFlop());
         gs.setTurn(getTurn());
         gs.setRiver(getRiver());
         gs.setPot(getPot());
         gs.setCurrentBet(getCurrentBet());
         gs.setStreet(getStreet());
         gs.setWinnerIndex(getWinnerIndex());
-        gs.setActions(getActions());
-        gs.setDeck(getDeck());
+        gs.setActions(getActions() != null ? Arrays.copyOf(getActions(), getActions().length) : getActions());
+        gs.setDeck(getDeck().clone());
         return gs;
     }
 
