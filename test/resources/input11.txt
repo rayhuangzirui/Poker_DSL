@@ -20,7 +20,7 @@ CREATE STRATEGY LowStack {
 }
 
 CREATE STRATEGY HighStack {
-    if (STRENGTH > 1) {
+    if (BALANCE > 100) {
         bet 10 OR call any
     } else {
         USE LowStack
@@ -32,7 +32,7 @@ USE STRATEGY (Player2, HighStack)
 
 CREATE GAME g1 {
     Players: Player1, Player2
-    Balances: 200, 50
+    Balances: 200, 200
 }
 
 SIMULATE GAMES (g1, 10) {
