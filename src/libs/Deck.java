@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-public class Deck {
+public class Deck implements Cloneable {
     List<Card> cards;
 
     public Deck(List<Card> cards) {
@@ -60,5 +60,14 @@ public class Deck {
             }
         }
         return new Deck(deck);
+    }
+
+    @Override
+    public Deck clone() {
+        List<Card> cards = new ArrayList<>();
+        for (Card card : this.cards) {
+            cards.add(card.clone());
+        }
+        return new Deck(cards);
     }
 }

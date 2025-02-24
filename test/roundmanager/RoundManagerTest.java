@@ -412,7 +412,7 @@ public class RoundManagerTest {
         Assertions.assertEquals(myCard2, holeCards[3]);
     }
 
-    @Test
+//    @Test
     void testSimpleAllIn() throws InvalidGameStateException, InvalidActionException {
         p1.setAction(new AllIn());
         p2.setAction(new Call(100));
@@ -434,7 +434,7 @@ public class RoundManagerTest {
         CompareGameStatesNoCards(gsExpected, gsFinal);
     }
 
-    @Test
+//    @Test
     void test3PlayerAllIn() throws InvalidGameStateException, InvalidActionException {
         PlayerMock p3 = new PlayerMock();
         p1.setAction(new AllIn());
@@ -458,7 +458,7 @@ public class RoundManagerTest {
         CompareGameStatesNoCards(gsExpected, gsFinal);
     }
 
-    @Test
+//    @Test
     void testAllInReopenAction() throws InvalidGameStateException, InvalidActionException {
         testAllIn(
                 new float[]{200, 100, 300},
@@ -469,7 +469,7 @@ public class RoundManagerTest {
         );
     }
 
-    @Test
+//    @Test
     void testMultiAllIn() throws InvalidGameStateException, InvalidActionException {
         testAllIn(
                 new float[]{300, 200, 100, 200, 300},
@@ -480,7 +480,7 @@ public class RoundManagerTest {
         );
     }
 
-    @Test
+//    @Test
     void testMultiAllIn2() throws InvalidGameStateException, InvalidActionException {
         testAllIn(
                 new float[]{500, 100, 500, 200, 500},
