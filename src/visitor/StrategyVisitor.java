@@ -6,6 +6,7 @@ import ast.createStrategy.ElseStatement;
 import ast.createStrategy.IfConditional;
 import ast.createStrategy.action.ActionNode;
 import ast.createStrategy.action.CompositeAction;
+import ast.createStrategy.action.Expression;
 import ast.createStrategy.condition.CompositeCondition;
 import evaluator.EvaluatorContext;
 import libs.*;
@@ -112,9 +113,32 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
      */
     @Override
     public Action visit(ActionNode actionNode, StrategyContext context) {
+        String actionName = actionNode.getActionName().strip();
+
+        if (actionName.equalsIgnoreCase("set")) {
+            String attributeName = actionNode.getAttributeName().strip();
+            Expression expression = actionNode.getExpression();
+            Player player = context.player();
+
+            if (expression == null) {
+                player.addAttribute(attributeName, actionNode.getValue());
+            } else {
+                StrategyExpressionVisitor expressionVisitor = new StrategyExpressionVisitor();
+
+                Integer expressionValue = expression.accept(expressionVisitor, new StrategyExpressionVisitor.ExpressionContext(context.gameState(), context.player(), context.playerIndex()));
+
+                if (expressionValue != null) {
+                    player.addAttribute(attributeName, expressionValue);
+                }
+            }
+
+            return null;
+        }
+
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
-        if (actionNode.getActionName().equalsIgnoreCase("use")) {
+        if (actionName.equalsIgnoreCase("use")) {
+
             IStrategy referencedStrategy = EvaluatorContext.strategies.get(actionNode.getStrategyName());
 
             // If referencing non-existing strategy, return a fold as default action

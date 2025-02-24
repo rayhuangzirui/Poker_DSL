@@ -13,7 +13,7 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
     public record ConditionContext(Attribute attribute, Integer value, Player player, GameState gameState, int playerIndex) {}
 
     public enum BuiltInProperties {
-        STRENGTH, BALANCE, POTSIZE, CURRENTBET, POSITION, PROB;
+        STRENGTH, BALANCE, POTSIZE, CURRENTBET, POSITION, PROB
     }
 
     @Override
@@ -65,7 +65,7 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
     }
 
     private Boolean compareAttributes(ConditionContext context, BiFunction<Float, Float, Boolean> comparison) {
-        String attributeName = context.attribute().getName();
+        String attributeName = context.attribute().getName().strip();
         float value = (float) context.value();
         Player player = context.player();
         GameState gameState = context.gameState();
@@ -78,7 +78,7 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
 
         // compares the name with built-in properties
         if (attributeName.equals(BuiltInProperties.STRENGTH.toString())) {
-            return comparison.apply(gameState.calcStrength(context.playerIndex), value);
+            return comparison.apply(gameState.calcStrength(context.playerIndex()), value);
         } else if (attributeName.equals(BuiltInProperties.BALANCE.toString())) {
             return comparison.apply(gameState.getBalance(context.playerIndex()), value);
         } else if (attributeName.equals(BuiltInProperties.POTSIZE.toString())) {

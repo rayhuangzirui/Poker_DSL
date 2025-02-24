@@ -179,4 +179,17 @@ public class IntegrationTest {
         ));
         testDSLIncludesOutputs("integration_test_input_10.txt", expectedOutputs);
     }
+
+    @Test()
+    void testMaxhands() throws IOException {
+        // players switch strategies based on game state
+        List<String> expectedOutputs = new ArrayList<>(List.of(
+                "Win rate:",
+                "Average gain/loss:",
+                "Player1",
+                "Player2",
+                "Showdown rate:"
+        ));
+        testDSLIncludesOutputs("integration_test_input_11.txt", expectedOutputs);
+    }
 }
