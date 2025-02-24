@@ -165,6 +165,8 @@ public class ParseToASTVisitor extends PokerParserBaseVisitor<Node> {
     public ActionNode visitAction(PokerParser.ActionContext ctx) {
         if (ctx.FOLD() != null) {
             return new ActionNode(ctx.FOLD().getText());
+        } else if (ctx.ALLIN() != null) {
+            return new ActionNode(ctx.ALLIN().getText());
         } else if (ctx.BET() != null) {
             if (ctx.NUMBER() != null) {
                 return new ActionNode(ctx.BET().getText(), Integer.parseInt(ctx.NUMBER().getText()));

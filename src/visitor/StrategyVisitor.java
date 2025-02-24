@@ -114,7 +114,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
     public Action visit(ActionNode actionNode, StrategyContext context) {
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
-        if (actionNode.getActionName().strip().equalsIgnoreCase("use")) {
+        if (actionNode.getActionName().equalsIgnoreCase("use")) {
             IStrategy referencedStrategy = EvaluatorContext.strategies.get(actionNode.getStrategyName());
 
             // If referencing non-existing strategy, return a fold as default action
@@ -147,7 +147,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
                 return null;
             }
             if (betAmount >= playerBalance) {
-                return new AllIn(0);
+                return new AllIn();
             }
         } else if (action instanceof Call) {
             float callAmount = ((Call) action).getAmount();
@@ -173,14 +173,14 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
      * @return the assembled Action.
      */
     private Action assmbleAction(ActionNode actionNode) {
-        String name = actionNode.getActionName().strip();
+        String name = actionNode.getActionName();
         int value = actionNode.getValue();
         if (name.equalsIgnoreCase("call")) {
             return new Call(value);
         }else if (name.equalsIgnoreCase("bet")) {
             return new Bet(value);
         }else if (name.equalsIgnoreCase("allin")) {
-            return new AllIn(0);
+            return new AllIn();
         }
 
         return new Fold();

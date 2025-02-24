@@ -21,7 +21,7 @@ public class ActionNode extends Node {
         this.expression = null;
     }
 
-    // For Fold
+    // For Fold and ALL-IN
     public ActionNode(String actionName) {
         this.actionName = actionName;
         this.value = 0;

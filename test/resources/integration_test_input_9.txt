@@ -10,7 +10,7 @@ CREATE PLAYER Player2 {
 
 CREATE STRATEGY LowStack {
     if (balance < 50) {
-        fold
+        call 10
     } else {
         call any
     }
@@ -32,6 +32,9 @@ CREATE GAME g1 {
     Balances: 200, 50
 }
 
-SIMULATE GAMES (g1, 10)
+SIMULATE GAMES (g1, 10) {
+    max hands: 10
+    remaining players: 1
+}
 
 REPORT g1

@@ -22,7 +22,7 @@ public class GameManager implements IGameManager {
     }
 
     public GameState getGameState() {
-        return gameState;
+        return this.gameState;
     }
 
     public void setGameState(GameState gameState) {
@@ -62,21 +62,21 @@ public class GameManager implements IGameManager {
         if (gameState == null) {
             throw new InvalidGameStateException(null, "GameState can not be null");
         }
-        while (!shouldEndGame()) {
+        while (!shouldEndGame(getGameState())) {
             setGameState(prepareForNewHand(getGameState()));
             setGameState(this.playHand());
         }
         return getGameState();
     }
 
-    private boolean shouldEndGame() {
+    private boolean shouldEndGame(GameState gs) {
         int nPlayersWithMoney = 0;
-        for (float n :getGameState().getBalances()) {
+        for (float n : gs.getBalances()) {
             if (n > 0) {
                 nPlayersWithMoney++;
             }
         }
-        if ((maxPlayers > 0 && maxPlayers <= nPlayersWithMoney) || nPlayersWithMoney == 1) {
+        if ((maxPlayers > 0 && nPlayersWithMoney <= maxPlayers) || nPlayersWithMoney == 1) {
             return true;
         }
         if (maxHands > 0 && maxHands <= nHands) {
@@ -98,6 +98,9 @@ public class GameManager implements IGameManager {
 
         gs.setCurrentBet(0);
         gs.setPot(0);
+
+        gs.setIsAllIn(new boolean[gs.getIsAllIn().length]);
+        gs.setMaxWinnings(new float[gs.getMaxWinnings().length]);
 
         return gs;
     }
