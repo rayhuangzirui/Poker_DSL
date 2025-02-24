@@ -22,12 +22,6 @@ public class RoundManager implements IRoundManager{
         if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
             gs.setCurrentBet(0);
         }
-
-//        // TODO: temporarily fix infinite loop
-//        for (int i= 0; i < gs.getPlayers().length; i++) {
-//            putMoneyInPot(gs, 10, i);
-//        }
-
         int i = lastActionIndex;
         do {
             if (shouldRoundEnd(gs)) {
@@ -71,7 +65,7 @@ public class RoundManager implements IRoundManager{
         float totalBet = prevBet + additionalBet;
         if (gs.getCurrentBet() < totalBet) {
             gs.setCurrentBet(totalBet);
-            this.lastActionIndex = getNextActionIndex(gs, index);
+            this.lastActionIndex = index;
         }
         putMoneyInPot(gs, additionalBet, index);
     }
@@ -108,18 +102,24 @@ public class RoundManager implements IRoundManager{
     }
 
     private void putMoneyInPot(GameState gs, float amount, int index) throws InvalidActionException {
+        if (amount == 0) {
+            return;
+        }
         gs.getBalances()[index] -= amount;
         gs.setPot(gs.getPot() + amount);
-        betAmounts.put(index, betAmounts.getOrDefault(index, 0f) + amount);
+        float totalBet = betAmounts.getOrDefault(index, 0f) + amount;
+        betAmounts.put(index, totalBet);
 
         for (int i = 0; i < gs.getPlayers().length; i++) {
             if (gs.getFolded()[i]) {
                 continue;
             }
-            gs.getMaxWinnings()[i] += Math.min(amount,
-                    Math.max(gs.getBalance(i), betAmounts.getOrDefault(index, 0f))
+            gs.getMaxWinnings()[i] += Math.min(
+                    amount,
+                    gs.getBalance(i) + betAmounts.getOrDefault(index, 0f) - totalBet
             );
         }
+        int a = 2;
     }
 
     private void dealHoleCards(GameState gs) {

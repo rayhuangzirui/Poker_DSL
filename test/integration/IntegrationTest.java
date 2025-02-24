@@ -1,32 +1,16 @@
 package integration;
 
 import ast.Program;
-import ast.createGame.CreateGame;
-import ast.createHand.CreateHand;
-import ast.createPlayer.CreatePlayer;
-import ast.createStrategy.CreateStrategy;
-import ast.report.Report;
-import ast.simulateGames.SimulateGames;
-import ast.simulateHand.SimulateHands;
-import ast.useStrategy.UseStrategy;
 import evaluator.Evaluator;
 import evaluator.IEvaluator;
-import libs.GameState;
-import libs.GameStateBuilder;
-import libs.exceptions.InvalidGameStateException;
-import mock.PlayerMock;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.Token;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
 import parser.ParseToASTVisitor;
 import parser.PokerLexer;
 import parser.PokerParser;
-import player.Player;
-import strategy.Strategy;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -34,10 +18,9 @@ import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.*;
 
 public class IntegrationTest {
     protected ByteArrayOutputStream outContent;
@@ -174,7 +157,7 @@ public class IntegrationTest {
     @Test()
     void testMultipleStrategiesPerPlayer() throws IOException {
         // players switch strategies based on game state
-        List<String> expectedOutputs = new ArrayList<>(List.of(
+        List<String> expectedOutputs = new ArrayList<>(Arrays.asList(
                 "Win rate:",
                 "Average gain/loss:",
                 "Player1",
@@ -187,7 +170,7 @@ public class IntegrationTest {
     @Test
     void testInvalidActionFallback() throws IOException {
         // test system handles invalid actions (bet more than balance)
-        List<String> expectedOutputs = new ArrayList<>(List.of(
+        List<String> expectedOutputs = new ArrayList<>(Arrays.asList(
                 "Win rate:",
                 "Average gain/loss:",
                 "Fold rate:",

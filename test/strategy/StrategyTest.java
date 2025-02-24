@@ -98,7 +98,7 @@ public class StrategyTest {
 
         Action strategyAction = strategy.decideAction(defaultGS, p2, 1);
 
-        assertEquals(new AllIn(0), strategyAction);
+        assertEquals(new AllIn(), strategyAction);
     }
 
 
