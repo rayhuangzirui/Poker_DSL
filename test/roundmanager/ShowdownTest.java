@@ -55,11 +55,10 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setPot(potSize);
         gsBuilder.setStreet(Street.SHOWDOWN);
 
-        float[] maxWinnings = new float[players.length];
-        Arrays.fill(maxWinnings, potSize);
-        gsBuilder.setMaxWinnings(maxWinnings.clone());
-
         GameState gsInitial = gsBuilder.build();
+        for (int i = 0; i < players.length; i++) {
+            rm.handBetAmounts.put(i, potSize);
+        }
         GameState gsFinal = rm.playRound(gsInitial);
 
         gsBuilder.setWinnerIndex(winner);
@@ -76,14 +75,18 @@ public class ShowdownTest extends RoundManagerTest {
         p1.setAction(new Call(10));
         p2.setAction(new Call(10));
 
-        gsBuilder.setPot(123);
-        gsBuilder.setMaxWinnings(new float[]{123, 123});
+        float potSize = 123;
+        gsBuilder.setPot(potSize);
         gsBuilder.setFlop(Card.MakeCards("AH 2D 3C"));
         gsBuilder.setTurn(new Card("KD"));
         gsBuilder.setRiver(new Card("QD"));
         gsBuilder.setHoleCards(Card.MakeCards("AC AD 7C 8C"));
         gsBuilder.setStreet(Street.SHOWDOWN);
         GameState gsInitial = gsBuilder.build();
+
+        for (int i = 0; i < gsInitial.getPlayers().length; i++) {
+            rm.handBetAmounts.put(i, potSize);
+        }
 
         GameState gsFinal = rm.playRound(gsInitial);
 
@@ -102,10 +105,10 @@ public class ShowdownTest extends RoundManagerTest {
         p2.setAction(new Call(10));
         p3.setAction(new Call(10));
 
+        float potSize = 123;
         gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
         gsBuilder.setBalances(new float[]{100, 200, 300});
-        gsBuilder.setPot(123);
-        gsBuilder.setMaxWinnings(new float[]{123, 123, 123});
+        gsBuilder.setPot(potSize);
         gsBuilder.setFlop(Card.MakeCards("AH 2D 3C"));
         gsBuilder.setTurn(new Card("KD"));
         gsBuilder.setRiver(new Card("QD"));
@@ -113,6 +116,9 @@ public class ShowdownTest extends RoundManagerTest {
         gsBuilder.setStreet(Street.SHOWDOWN);
         GameState gsInitial = gsBuilder.build();
 
+        for (int i = 0; i < gsInitial.getPlayers().length; i++) {
+            rm.handBetAmounts.put(i, potSize);
+        }
         GameState gsFinal = rm.playRound(gsInitial);
 
         gsBuilder.setBalances(new float[]{100, 323, 300});

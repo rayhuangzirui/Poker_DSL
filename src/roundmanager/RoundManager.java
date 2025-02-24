@@ -9,7 +9,8 @@ import java.util.*;
 
 public class RoundManager implements IRoundManager{
     int lastActionIndex;
-    Map<Integer, Float>  betAmounts = new HashMap<>();
+    Map<Integer, Float> roundBetAmounts = new HashMap<>();
+    public Map<Integer, Float> handBetAmounts = new HashMap<>();
 
     @Override
     public GameState playRound(GameState gs) throws InvalidGameStateException, InvalidActionException {
@@ -18,13 +19,13 @@ public class RoundManager implements IRoundManager{
         }
         dealHoleCards(gs);
         this.lastActionIndex = getNextActionIndex(gs, 0);
-        betAmounts.clear();
+        roundBetAmounts.clear();
         if (gs.getStreet().ordinal() < Street.SHOWDOWN.ordinal()) {
             gs.setCurrentBet(0);
         }
         int i = lastActionIndex;
         do {
-            if (shouldRoundEnd(gs)) {
+            if (shouldRoundEnd(gs) || i < 0) {
                 break;
             }
             if (!gs.getFolded()[i] && !gs.getIsAllIn()[i]) {
@@ -60,7 +61,7 @@ public class RoundManager implements IRoundManager{
 
     private void playerAllIn(GameState gs, Action a, int index) throws InvalidActionException {
         gs.getIsAllIn()[index] = true;
-        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float prevBet = roundBetAmounts.containsKey(index) ? roundBetAmounts.get(index) : 0;
         float additionalBet = gs.getBalance(index);
         float totalBet = prevBet + additionalBet;
         if (gs.getCurrentBet() < totalBet) {
@@ -71,7 +72,7 @@ public class RoundManager implements IRoundManager{
     }
 
     private void playerBet(GameState gs, Action a, int index) throws InvalidActionException {
-        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float prevBet = roundBetAmounts.containsKey(index) ? roundBetAmounts.get(index) : 0;
         float totalBet = ((Bet) a).getAmount();
         float additionalBet = totalBet - prevBet;
         if (additionalBet <= 0 || totalBet < gs.getCurrentBet()) {
@@ -80,14 +81,17 @@ public class RoundManager implements IRoundManager{
         if (gs.getBalances()[index] < additionalBet) {
             throw new InvalidActionException(gs, a, "Bet amount is greater than player balance");
         }
-
-        putMoneyInPot(gs, additionalBet, index);
-        gs.setCurrentBet(totalBet);
-        this.lastActionIndex = index;
+        if (additionalBet == gs.getBalance(index)) {
+            playerAllIn(gs, a, index);
+        } else {
+            putMoneyInPot(gs, additionalBet, index);
+            gs.setCurrentBet(totalBet);
+            this.lastActionIndex = index;
+        }
     }
 
     private void playerCall(GameState gs, Action a, int index) throws InvalidActionException {
-        float prevBet = betAmounts.containsKey(index) ? betAmounts.get(index) : 0;
+        float prevBet = roundBetAmounts.containsKey(index) ? roundBetAmounts.get(index) : 0;
         float totalCall = ((Call) a).getAmount();
         if (totalCall < gs.getCurrentBet()) {
             playerFold(gs, a, index);
@@ -96,7 +100,8 @@ public class RoundManager implements IRoundManager{
 
         float additionalCall = gs.getCurrentBet() - prevBet;
         if (gs.getBalances()[index] < additionalCall) {
-            throw new InvalidActionException(gs, a, "Player balance is less than call amount");
+            playerFold(gs, a, index);
+//            throw new InvalidActionException(gs, a, "Player balance is less than call amount");
         }
         putMoneyInPot(gs, additionalCall, index);
     }
@@ -107,17 +112,11 @@ public class RoundManager implements IRoundManager{
         }
         gs.getBalances()[index] -= amount;
         gs.setPot(gs.getPot() + amount);
-        float totalBet = betAmounts.getOrDefault(index, 0f) + amount;
-        betAmounts.put(index, totalBet);
-
-        for (int i = 0; i < gs.getPlayers().length; i++) {
-            if (gs.getFolded()[i]) {
-                continue;
-            }
-            gs.getMaxWinnings()[i] += Math.min(
-                    amount,
-                    gs.getBalance(i) + betAmounts.getOrDefault(index, 0f) - totalBet
-            );
+        float totalBet = roundBetAmounts.getOrDefault(index, 0f) + amount;
+        roundBetAmounts.put(index, totalBet);
+        handBetAmounts.put(index, handBetAmounts.getOrDefault(index, 0f) + amount);
+        if (gs.getBalances()[index] == 0) {
+            gs.getIsAllIn()[index] = true;
         }
     }
 
@@ -215,10 +214,17 @@ public class RoundManager implements IRoundManager{
 
         // Otherwise do showdown
         float potRemaining = gs.getPot();
-        float[] winnableAmount = gs.getMaxWinnings().clone();
+        float[] maxWinnings = new float[gs.getPlayers().length];
+        for (int  i = 0; i < maxWinnings.length; i++) {
+            for (int j = 0; j < maxWinnings.length; j++) {
+                maxWinnings[i] += Math.max(
+                        handBetAmounts.getOrDefault(i, 0f),
+                        handBetAmounts.getOrDefault(j, 0f));
+            }
+        }
 
         while (potRemaining > 0) {
-            float contestedAmount = findSmallestPositive(winnableAmount);
+            float contestedAmount = findSmallestPositive(maxWinnings);
             // MATTHEW I don't know how to solve this problem
             if (contestedAmount > potRemaining) {
                 contestedAmount = potRemaining;
@@ -232,7 +238,8 @@ public class RoundManager implements IRoundManager{
 
             boolean[] eligiblePlayers = new boolean[gs.getPlayers().length];
             for (int i = 0; i < eligiblePlayers.length; i++) {
-                eligiblePlayers[i] = contestedAmount <= winnableAmount[i] && !gs.getFolded()[i];
+//                eligiblePlayers[i] = contestedAmount <= winnableAmount[i] && !gs.getFolded()[i];
+                eligiblePlayers[i] = !gs.getFolded()[i];
             }
 
             Set<Integer> winnerIndexes = determineWinner(gs, eligiblePlayers);
@@ -242,8 +249,8 @@ public class RoundManager implements IRoundManager{
                 gs.getBalances()[winnerIndex] += winAmount;
             }
 
-            for (int i = 0; i < winnableAmount.length; i++) {
-                winnableAmount[i] -= contestedAmount;
+            for (int i = 0; i < maxWinnings.length; i++) {
+                maxWinnings[i] -= contestedAmount;
             }
             potRemaining -= contestedAmount;
         }

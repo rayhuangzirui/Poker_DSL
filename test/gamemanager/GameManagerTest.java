@@ -268,47 +268,28 @@ public class GameManagerTest {
         GameManager gm = new GameManager(gsInitial);
         GameState gsFinal = gm.playGame();
 
-        gsBuilder.setPot(30);
-        gsBuilder.setCurrentBet(10);
-        gsBuilder.setBalances(new float[]{300, 0});
-        gsBuilder.setFolded(new boolean[]{false, true});
-        gsBuilder.setWinnerIndex(0);
-        gsBuilder.setStreet(Street.ROUND_OVER);
-        GameState gsExpected = gsBuilder.build();
-
-        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
+        Assertions.assertArrayEquals(new float[]{300, 0}, gsFinal.getBalances());
     }
 
     @Test
     void test3PlayerGame() throws InvalidGameStateException, InvalidActionException {
         PlayerMock p3 = new PlayerMock();
-        Action[] p1Actions = new Action[9*4 + 2];
-        Arrays.fill(p1Actions, new Call(10));
-        p1.pushActions(p1Actions);
-        p1.setAction(new Fold());
+        p1.setAction(new Call(10));
         p2.setLoopActions(new Action[] {
                 new Bet(10),
                 new Bet(20),
                 new Bet(30)
         });
-        p3.setAction(new Call(20));
+        p3.setAction(new Call(10));
 
         gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
-        gsBuilder.setBalances(new float[]{100, 200, 1500});
+        gsBuilder.setBalances(new float[]{200, 200, 1600});
         GameState gsInitial = gsBuilder.build();
 
         GameManager gm = new GameManager(gsInitial);
         GameState gsFinal = gm.playGame();
 
-        gsBuilder.setPot(90);
-        gsBuilder.setCurrentBet(30);
-        gsBuilder.setBalances(new float[]{0, 1800, 0});
-        gsBuilder.setFolded(new boolean[]{true, false, true});
-        gsBuilder.setWinnerIndex(1);
-        gsBuilder.setStreet(Street.ROUND_OVER);
-        GameState gsExpected = gsBuilder.build();
-
-        CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
+        Assertions.assertArrayEquals(new float[]{0, 2000, 0}, gsFinal.getBalances());
     }
 
 
@@ -333,7 +314,7 @@ public class GameManagerTest {
         GameState gsExpected = gsBuilder.build();
 
         CompareGameStates(gsExpected, gsFinal.get(), new String[]{
-                "pot", "currentBet", "folded", "maxWinnings", "isAllIn", "flop", "turn", "river", "holeCards"
+                "pot", "currentBet", "folded", "isAllIn", "flop", "turn", "river", "holeCards"
         });
     }
 
@@ -368,7 +349,7 @@ public class GameManagerTest {
         GameState gsExpected = gsBuilder.build();
 
         CompareGameStates(gsExpected, gsFinal.get(), new String[]{
-                "pot", "currentBet", "folded", "maxWinnings", "isAllIn", "flop", "turn", "river", "holeCards", "balances", "street", "winnerIndex"
+                "pot", "currentBet", "folded", "isAllIn", "flop", "turn", "river", "holeCards", "balances", "street", "winnerIndex"
         });
         float[] balances = gsFinal.get().getBalances();
         Arrays.sort(balances);

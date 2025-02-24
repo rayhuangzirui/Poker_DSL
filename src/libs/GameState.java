@@ -8,7 +8,6 @@ import java.util.*;
 
 public class GameState {
     IPlayer[] players;
-    float[] maxWinnings; // Represents max amount player can win from pot
     boolean[] folded;
     boolean[] isAllIn;
     float[] balances;
@@ -31,14 +30,6 @@ public class GameState {
 
     public void setPlayers(IPlayer[] players) {
         this.players = players;
-    }
-
-    public float[] getMaxWinnings() {
-        return maxWinnings;
-    }
-
-    public void setMaxWinnings(float[] maxWinnings) {
-        this.maxWinnings = maxWinnings;
     }
 
     public boolean[] getFolded() {
@@ -165,7 +156,6 @@ public class GameState {
     public GameState clone() {
         GameState gs = new GameState();
         gs.setPlayers(Arrays.copyOf(getPlayers(), getPlayers().length));
-        gs.setMaxWinnings(getMaxWinnings());
         gs.setFolded(getFolded());
         gs.setIsAllIn(getIsAllIn());
         gs.setBalances(getBalances());

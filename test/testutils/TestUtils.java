@@ -12,9 +12,6 @@ public class TestUtils {
         if (!excludedFields.contains("players")) {
             Assertions.assertArrayEquals(expected.getPlayers(), actual.getPlayers(), "Players are not equal");
         }
-        if (!excludedFields.contains("maxWinnings")) {
-            Assertions.assertArrayEquals(expected.getMaxWinnings(), actual.getMaxWinnings(),  "Max winnings are not equal");
-        }
         if (!excludedFields.contains("folded")) {
             Assertions.assertArrayEquals(expected.getFolded(), actual.getFolded(), "Folded arrays are not equal");
         }
@@ -72,7 +69,7 @@ public class TestUtils {
     }
 
     public static void CompareGameStatesNoCardsNoAllIn(GameState expected, GameState actual) {
-        Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river", "holeCards", "maxWinnings", "isAllIn"}));
+        Set<String> excludedFields = new HashSet<>(List.of(new String[]{"flop", "turn", "river", "holeCards", "isAllIn"}));
         CompareGameStates(expected, actual, excludedFields);
     }
 
