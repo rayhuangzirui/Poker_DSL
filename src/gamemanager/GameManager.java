@@ -50,6 +50,7 @@ public class GameManager implements IGameManager {
         if (gameState == null) {
             throw new InvalidGameStateException(null, "GameState can not be null");
         }
+        rm.handBetAmounts.clear();
         while (gameState.getStreet() != Street.ROUND_OVER) {
             setGameState(rm.playRound(getGameState()));
         }
@@ -100,7 +101,6 @@ public class GameManager implements IGameManager {
         gs.setPot(0);
 
         gs.setIsAllIn(new boolean[gs.getIsAllIn().length]);
-        gs.setMaxWinnings(new float[gs.getMaxWinnings().length]);
 
         return gs;
     }

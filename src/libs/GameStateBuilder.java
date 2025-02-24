@@ -7,7 +7,6 @@ import java.util.Objects;
 
 public class GameStateBuilder {
     IPlayer[] players;
-    float[] maxWinnings; // Represents max amount player can win from pot
     boolean[] folded;
     boolean[] isAllIn;
     float[] balances;
@@ -30,14 +29,6 @@ public class GameStateBuilder {
 
     public void setPlayers(IPlayer[] players) {
         this.players = players;
-    }
-
-    public float[] getMaxWinnings() {
-        return maxWinnings;
-    }
-
-    public void setMaxWinnings(float[] maxWinnings) {
-        this.maxWinnings = maxWinnings;
     }
 
     public boolean[] getFolded() {
@@ -163,7 +154,6 @@ public class GameStateBuilder {
     public GameState build() throws InvalidGameStateException {
         GameState gs = new GameState();
         gs.setPlayers(getPlayers());
-        gs.setMaxWinnings(Objects.requireNonNullElseGet(getMaxWinnings(), () -> new float[players.length]));
         gs.setFolded(Objects.requireNonNullElseGet(getFolded(), () -> new boolean[players.length]));
         gs.setIsAllIn(Objects.requireNonNullElseGet(getIsAllIn(), () -> new boolean[players.length]));
         gs.setBalances(getBalances());
