@@ -1,13 +1,10 @@
 package ui;
 
-import ast.Node;
 import ast.Program;
 import evaluator.Evaluator;
 import evaluator.IEvaluator;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.Token;
-import org.antlr.v4.runtime.TokenStream;
 import parser.*;
 
 import java.io.*;
@@ -38,17 +35,20 @@ public class Main {
         System.setOut(new PrintStream(outContent));
         evaluator.evaluate(program);
         System.setOut(originalOut);
-        String output = outContent.toString();
-        return output;
+        return outContent.toString();
     }
 
     public static void main(String[] args) throws IOException {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Please enter the file name");
-        String fileName = scanner.nextLine();
+        String fileName;
+        if (args.length == 1) {
+            fileName = args[0];
+        } else {
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("Please enter the file name");
+            fileName = scanner.nextLine();
+            scanner.close();
+        }
         System.out.println("Executing: " + fileName + "\n");
-        scanner.close();
-
         String output = executeDSL(fileName);
         System.out.println(output);
     }

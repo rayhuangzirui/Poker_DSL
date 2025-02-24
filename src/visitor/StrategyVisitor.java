@@ -138,7 +138,6 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
 
         // If the action is calling another Strategy, visit that Strategy node and return the action that Strategy decides
         if (actionName.equalsIgnoreCase("use")) {
-
             IStrategy referencedStrategy = EvaluatorContext.strategies.get(actionNode.getStrategyName());
 
             // If referencing non-existing strategy, return a fold as default action
@@ -197,7 +196,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
      * @return the assembled Action.
      */
     private Action assmbleAction(ActionNode actionNode) {
-        String name = actionNode.getActionName();
+        String name = actionNode.getActionName().strip();
         int value = actionNode.getValue();
         if (name.equalsIgnoreCase("call")) {
             return new Call(value);
