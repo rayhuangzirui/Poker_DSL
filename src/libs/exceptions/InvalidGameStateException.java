@@ -14,4 +14,8 @@ public class InvalidGameStateException extends Exception {
         this.gs = gs;
         this.message = message;
     }
+
+    public String getMessage() {
+        return message;
+    }
 }
