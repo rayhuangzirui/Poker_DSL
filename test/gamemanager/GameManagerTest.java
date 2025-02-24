@@ -4,11 +4,14 @@ import libs.*;
 import libs.exceptions.InvalidActionException;
 import libs.exceptions.InvalidGameStateException;
 import mock.PlayerMock;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import player.IPlayer;
 
+import java.time.Duration;
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static testutils.TestUtils.*;
 
@@ -137,7 +140,7 @@ public class GameManagerTest {
         gsBuilder.setFlop(Card.MakeCards("3D 3S JH"));
         gsBuilder.setTurn(new Card("5H"));
         gsBuilder.setRiver(new Card("6C"));
-        gsBuilder.setBalances(new float[]{110, 200, 300, 400});
+        gsBuilder.setBalances(new float[]{120, 210, 310, 410});
         GameState gsInitial = gsBuilder.build();
 
         GameManager gm = new GameManager(gsInitial);
@@ -145,7 +148,7 @@ public class GameManagerTest {
 
         gsBuilder.setPot(310);
         gsBuilder.setCurrentBet(50);
-        gsBuilder.setBalances(new float[]{0, 170, 500, 340});
+        gsBuilder.setBalances(new float[]{10, 180, 510, 350});
         gsBuilder.setFolded(new boolean[]{false, true, false, true});
         gsBuilder.setWinnerIndex(2);
         gsBuilder.setStreet(Street.ROUND_OVER);
@@ -306,5 +309,112 @@ public class GameManagerTest {
         GameState gsExpected = gsBuilder.build();
 
         CompareGameStatesNoCardsNoAllIn(gsExpected, gsFinal);
+    }
+
+
+    @Test
+    void testNoEndCondition() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new Bet(10));
+        p2.setAction(new Call(100));
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2});
+        gsBuilder.setBalances(new float[]{400, 3000});
+        gsBuilder.setHoleCards(Card.MakeCards("2H 7D AC AS"));
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        AtomicReference<GameState> gsFinal = new AtomicReference<>();
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
+            gsFinal.set(gm.playGame());
+        });
+
+        gsBuilder.setBalances(new float[]{0, 3400});
+        gsBuilder.setWinnerIndex(1);
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStates(gsExpected, gsFinal.get(), new String[]{
+                "pot", "currentBet", "folded", "maxWinnings", "isAllIn", "flop", "turn", "river", "holeCards"
+        });
+    }
+
+    @Test
+    void testMaxPlayerEndCondition() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.setLoopActions(new Action[] {
+                new Call(10),
+                new Fold()
+        });
+        p2.setAction(new Bet(10));
+        p3.setAction(new Call(10));
+        p4.setLoopActions(new Action[] {
+                new Call(10),
+                new Fold()
+        });
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setBalances(new float[]{400, 2000, 2000, 400});
+        gsBuilder.setHoleCards(Card.MakeCards("2H 7D AC AS KC KS 2C 7S"));
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        gm.setMaxPlayers(2);
+        AtomicReference<GameState> gsFinal = new AtomicReference<>();
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
+            gsFinal.set(gm.playGame());
+        });
+
+
+        gsBuilder.setStreet(Street.ROUND_OVER);
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStates(gsExpected, gsFinal.get(), new String[]{
+                "pot", "currentBet", "folded", "maxWinnings", "isAllIn", "flop", "turn", "river", "holeCards", "balances", "street", "winnerIndex"
+        });
+        float[] balances = gsFinal.get().getBalances();
+        Arrays.sort(balances);
+        Assertions.assertEquals(0, balances[0]);
+        Assertions.assertEquals(0, balances[1]);
+        Assertions.assertNotEquals(0, balances[2]);
+        Assertions.assertNotEquals(0, balances[3]);
+    }
+
+    @Test
+    void testMaxHandsEndCondition() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.setAction(new Call(10));
+        p2.setAction(new Call(10));
+        p3.setAction(new Call(10));
+        p4.setAction(new Call(10));
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setBalances(new float[]{800, 800, 800, 800});
+        gsBuilder.setHoleCards(Card.MakeCards("2H 7D AC AS KC KS 2C 7S"));
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        gm.setMaxHands(30);
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
+            GameState gsFinal = gm.playGame();
+        });
+    }
+
+    @Test
+    void testBothEndConditions() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        PlayerMock p4 = new PlayerMock();
+        p1.setAction(new Bet(10));
+        p2.setAction(new Call(10));
+        p3.setAction(new Call(10));
+        p4.setAction(new Call(10));
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3, p4});
+        gsBuilder.setBalances(new float[]{5000, 5000, 5000, 5000});
+        GameState gsInitial = gsBuilder.build();
+
+        GameManager gm = new GameManager(gsInitial);
+        gm.setMaxHands(100);
+        gm.setMaxPlayers(2);
+        Assertions.assertTimeoutPreemptively(Duration.ofSeconds(3), () -> {
+            GameState gsFinal = gm.playGame();
+        });
     }
 }

@@ -374,4 +374,50 @@ public class RoundManagerTest {
         Assertions.assertEquals(myCard1, holeCards[0]);
         Assertions.assertEquals(myCard2, holeCards[3]);
     }
+
+    @Test
+    void testSimpleAllIn() throws InvalidGameStateException, InvalidActionException {
+        p1.setAction(new AllIn());
+        p2.setAction(new Call(100));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2});
+        gsBuilder.setBalances(new float[]{100, 200});
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+
+        gsBuilder.setStreet(Street.FLOP);
+        gsBuilder.setPot(200);
+        gsBuilder.setCurrentBet(100);
+        gsBuilder.setBalances(new float[]{0, 100});
+        gsBuilder.setFolded(new boolean[]{false, false});
+        gsBuilder.setIsAllIn(new  boolean[]{true, false});
+        gsBuilder.setMaxWinnings(new float[]{200, 200});
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
+
+    @Test
+    void test3PlayerAllIn() throws InvalidGameStateException, InvalidActionException {
+        PlayerMock p3 = new PlayerMock();
+        p1.setAction(new AllIn());
+        p2.setAction(new Call(100));
+        p3.setAction(new Call(100));
+
+        gsBuilder.setPlayers(new IPlayer[]{p1, p2, p3});
+        gsBuilder.setBalances(new float[]{100, 200, 300});
+        GameState gsInitial = gsBuilder.build();
+        GameState gsFinal = rm.playRound(gsInitial);
+
+        gsBuilder.setStreet(Street.FLOP);
+        gsBuilder.setPot(300);
+        gsBuilder.setCurrentBet(100);
+        gsBuilder.setBalances(new float[]{0, 100, 200});
+        gsBuilder.setFolded(new boolean[]{false, false, false});
+        gsBuilder.setIsAllIn(new  boolean[]{true, false, false});
+        gsBuilder.setMaxWinnings(new float[]{300, 300, 300});
+        GameState gsExpected = gsBuilder.build();
+
+        CompareGameStatesNoCards(gsExpected, gsFinal);
+    }
 }

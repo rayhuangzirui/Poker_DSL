@@ -47,6 +47,7 @@ public class PlayerMock implements IPlayer {
     @Override
     public Action decideAction(GameState gameState, int playerIndex) {
         Action a = new Fold();
+        float balance = gameState.getBalance(playerIndex);
         if (loopActions != null) {
             a = loopActions[loopIndex];
             loopIndex = (loopIndex + 1)  % loopActions.length;
@@ -55,7 +56,10 @@ public class PlayerMock implements IPlayer {
         } else if (action != null) {
             a = action;
         }
-        if (a instanceof Call && ((Call) a).getAmount() < gameState.getCurrentBet()) {
+        if (balance == 0) {
+            a = new Fold();
+        }
+        if (a instanceof Bet && ((Bet) a).getAmount() < gameState.getCurrentBet()) {
             a = new Fold();
         }
         return a;
