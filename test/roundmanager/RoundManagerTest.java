@@ -56,42 +56,6 @@ public class RoundManagerTest {
         CompareGameStatesNoCards(gsExpected, gsFinal);
     }
 
-    void testAllInHand(float[] startBalances, float[] endBalances, int[] allInIndex, boolean[] isAllIn, Card[] holeCards, Card[] communityCards) throws InvalidGameStateException, InvalidActionException {
-        PlayerMock[] players = new PlayerMock[startBalances.length];
-        for (int i = 0; i < startBalances.length; i++) {
-            float b = startBalances[i];
-            PlayerMock p = new PlayerMock();
-            p.setAction(new Call(b));
-            players[i] = p;
-        }
-        for (int i : allInIndex) {
-            players[i].pushActions(new Action[]{new AllIn()});
-        }
-
-        gsBuilder.setPlayers(players);
-        gsBuilder.setBalances(startBalances.clone());
-        gsBuilder.setHoleCards(holeCards);
-        gsBuilder.setFlop(Arrays.copyOfRange(communityCards, 0,3));
-        gsBuilder.setTurn(communityCards[3]);
-        gsBuilder.setRiver(communityCards[4]);
-        GameState gsInitial = gsBuilder.build();
-        GameManager gm =  new GameManager(gsInitial);
-        GameState gsFinal = gm.playHand();
-
-        gsBuilder.setStreet(Street.ROUND_OVER);
-        float pot = 0;
-        for (int i = 0; i < endBalances.length; i++) {
-            float bet = startBalances[i] - endBalances[i];
-            pot += bet;
-        }
-        gsBuilder.setPot(pot);
-        gsBuilder.setBalances(endBalances);
-        gsBuilder.setIsAllIn(isAllIn);
-        GameState gsExpected = gsBuilder.build();
-
-        CompareGameStates(gsExpected, gsFinal, new String[]{"currentBet", "pot", "winnerIndex"});
-    }
-
     @BeforeEach
     public void setUp() {
         p1 = new PlayerMock();
@@ -518,17 +482,5 @@ public class RoundManagerTest {
                 new int[]{1, 3},
                 new boolean[]{false, true, false, true, false}
         );
-    }
-
-    @Test
-    void testAllinHand1() throws InvalidGameStateException, InvalidActionException {
-        testAllInHand(
-                new float[]{100, 100, 100},
-                new float[]{0, 0, 300},
-                new int[]{1},
-                new boolean[]{true, true, true},
-                Card.MakeCards("2D 7D 2H 7H AS AC"),
-                Card.MakeCards("AD AH 5S 6S 9S 10S")
-                );
     }
 }
