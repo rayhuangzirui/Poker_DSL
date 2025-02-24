@@ -170,7 +170,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
                 return null;
             }
             if (betAmount >= playerBalance) {
-                return new AllIn(0);
+                return new AllIn();
             }
         } else if (action instanceof Call) {
             float callAmount = ((Call) action).getAmount();
@@ -203,7 +203,7 @@ public class StrategyVisitor extends PokerBaseVisitor<StrategyVisitor.StrategyCo
         }else if (name.equalsIgnoreCase("bet")) {
             return new Bet(value);
         }else if (name.equalsIgnoreCase("allin")) {
-            return new AllIn(0);
+            return new AllIn();
         }
 
         return new Fold();
