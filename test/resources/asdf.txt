@@ -6,25 +6,57 @@ CREATE PLAYER Jones {
    patience: 3,
 }
 
+CREATE PLAYER p3 {
+    patience: 10,
+}
+
+CREATE STRATEGY justFold {
+    if (PROB > 50) {
+        SET (patience, patience + 1)
+        all in
+    } else {
+        SET (patience, patience - 1)
+        fold
+    }
+}
+
 CREATE STRATEGY myStrat {
     if (STRENGTH > 0) {
         bet 10
-    } else if (patience > 4) {
+    } else if (PROB > 4) {
         call 10
-    }
-    else {
-        call 20
+    } else {
+        USE justFold
     }
 }
 
 USE STRATEGY (Bob, myStrat)
 USE STRATEGY (Jones, myStrat)
+USE STRATEGY (p3, myStrat)
 
 CREATE HAND h1 {
-    Players: Bob, Jones
-    Balances: 100, 200
+    Players: Bob, Jones, p3
+    Balances: 100, 200, 300
+    HOLE CARDS: {
+        Bob: AH, AD
+        Jones: 2C, 7S
+        p3: 3C, 8S
+    }
+    FLOP: AC, AS, KH
+    TURN: QD
+    RIVER: JH
+}
+
+CREATE GAME g1 {
+    Players: Bob, Jones, p3
+    Balances: 100, 200, 300
 }
 
 SIMULATE HANDS (h1, 10)
+SIMULATE GAMES (g1, 10) {
+    max hands: 10
+    remaining players: 1
+}
 
 REPORT h1
+REPORT g1

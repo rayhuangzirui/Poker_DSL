@@ -149,6 +149,7 @@ public class EvaluatorContext {
                 return;
             }
             simulatedStatesArray = simulatedHands.toArray(new GameState[0]);
+            System.out.println("Reporting results for hand: "  + name + "\n");
             System.out.println(reporter.reportSimulateHand(initialState, simulatedStatesArray));
 
         } else if (games.containsKey(name)) { // Reporting a simulated game
@@ -159,6 +160,7 @@ public class EvaluatorContext {
                 return;
             }
             simulatedStatesArray = simulatedGames.toArray(new GameState[0]);
+            System.out.println("Reporting results for game: "  + name + "\n");
             System.out.println(reporter.reportSimulateGame(initialState, simulatedStatesArray));
 
         } else {

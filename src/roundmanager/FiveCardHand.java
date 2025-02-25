@@ -283,9 +283,6 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
         List<Card> bestHand = null;
         for (Map.Entry<Rank, List<Card>> entry : rankMap.entrySet()) {
             List<Card> cardList = entry.getValue();
-            if (cardList.size() > n) {
-                System.out.println("Warning: Tried to create match, but better hand was found");
-            }
             if (cardList.size() >= n) {
                 bestHand = cardList.subList(0, n);
                 if (bestHand.size() == cardList.size()) {
