@@ -156,9 +156,16 @@ public class GameState {
     public GameState clone() {
         GameState gs = new GameState();
         gs.setPlayers(Arrays.copyOf(getPlayers(), getPlayers().length));
-        gs.setFolded(getFolded());
-        gs.setIsAllIn(getIsAllIn());
-        gs.setBalances(getBalances());
+
+        // deep copy of array<primitive>
+        gs.setFolded(getFolded() != null ? Arrays.copyOf(getFolded(), getFolded().length) : null);
+        gs.setIsAllIn(getIsAllIn() != null ? Arrays.copyOf(getIsAllIn(), getIsAllIn().length) : null);
+        gs.setBalances(getBalances() != null ? Arrays.copyOf(getBalances(), getBalances().length) : null);
+
+        // this copied references
+//        gs.setFolded(getFolded());
+//        gs.setIsAllIn(getIsAllIn());
+//        gs.setBalances(getBalances());
         gs.setHoleCards(Arrays.copyOf(getHoleCards(), getHoleCards().length));
         gs.setSB(getSB());
         gs.setBB(getBB());
