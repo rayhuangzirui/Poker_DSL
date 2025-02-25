@@ -1,8 +1,7 @@
 package player;
 
 import ast.createPlayer.CreatePlayer;
-import libs.Action;
-import libs.GameState;
+import libs.*;
 import libs.exceptions.NoStrategyException;
 import strategy.IStrategy;
 import visitor.PlayerVisitor;
@@ -53,8 +52,54 @@ public class Player implements IPlayer {
             throw new NoStrategyException("Strategy not assigned before being called");
         }
 
+        float currentBet = gameState.getCurrentBet();
+        float playerBalance = gameState.getBalance(playerIndex);
+        float potSize = gameState.getPot();
+        double random = Math.random();
 
-        return strategy.decideAction(gameState, this, playerIndex);
+        if (playerBalance <= 0) {
+            // no money
+            return new Fold();
+        } else if (random < 0.3) {
+            // ~30% chance bet/raise
+            // calculate a reasonable bet amount rarnge, 1 and 50% of player's balance
+            float maxBet = Math.min(playerBalance, currentBet + (int)(playerBalance * 0.5));
+            float minBet = Math.max(currentBet + 1, playerBalance * 0.1f);
 
+            // if < minimum arise, either all in or call
+            if (maxBet <= currentBet || minBet >= maxBet) {
+                if (random < 0.15) {
+                    return new AllIn();
+                } else {
+                    return new Call(Math.min(currentBet, playerBalance));
+                }
+            }
+
+            // bet a random amount
+            float betAmount = minBet + (float)random * (maxBet - minBet);
+            return new Bet(betAmount);
+        } else if (random < 0.7) {
+            // ~40% to call
+            // don't call if bet is higher than 80% of balance
+            if (currentBet > playerBalance * 0.8 && random < 0.5) {
+                if (random < 0.4) {
+                    return new AllIn();
+                } else {
+                    return new Fold();
+                }
+            } else {
+                return new Call(Math.min(currentBet, playerBalance));
+            }
+        } else {
+            // 30% fold
+            // bet if there's no bet
+            if (currentBet == 0) {
+                return new Call(0);
+            } else {
+                return new Fold();
+            }
+        }
+
+//        return strategy.decideAction(gameState, this, playerIndex);
     }
 }
