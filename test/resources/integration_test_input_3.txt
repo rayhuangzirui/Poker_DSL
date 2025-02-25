@@ -5,9 +5,9 @@ CREATE PLAYER Alex {
 }
 
 CREATE STRATEGY Bold {
-    if (strength < 10) {
+    if (STRENGTH < 10) {
         fold
-    } else if (value > 30) {
+    } else if (PROB > 30) {
         bet 100
     } else {
         call 10

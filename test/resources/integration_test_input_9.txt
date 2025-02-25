@@ -9,7 +9,7 @@ CREATE PLAYER Player2 {
 }
 
 CREATE STRATEGY LowStack {
-    if (balance < 50) {
+    if (BALANCE < 50) {
         call 10
     } else {
         call any
@@ -17,7 +17,7 @@ CREATE STRATEGY LowStack {
 }
 
 CREATE STRATEGY HighStack {
-    if (balance > 150) {
+    if (BALANCE > 150) {
         call any
     } else {
         USE LowStack

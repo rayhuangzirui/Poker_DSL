@@ -16,7 +16,7 @@ public class CompositeCondition extends Condition {
         super(null, null, 0);
         this.left = left;
         this.right = right;
-        this.logicalOperator = LogicalOperator.valueOf(logicalOperator.toUpperCase()); // Convert to uppercase to match enum
+        this.logicalOperator = LogicalOperator.valueOf(logicalOperator.trim().toUpperCase()); // Convert to uppercase to match enum
     }
 
     // Constructor for single condition
