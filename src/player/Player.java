@@ -63,8 +63,8 @@ public class Player implements IPlayer {
         } else if (random < 0.3) {
             // ~30% chance bet/raise
             // calculate a reasonable bet amount rarnge, 1 and 50% of player's balance
-            float maxBet = Math.min(playerBalance, currentBet + (int)(playerBalance * 0.5));
-            float minBet = Math.max(currentBet + 1, playerBalance * 0.1f);
+            int maxBet = (int) Math.min(playerBalance, currentBet + (int)(playerBalance * 0.5));
+            int minBet = (int) Math.max(currentBet + 1, playerBalance * 0.1f);
 
             // if < minimum arise, either all in or call
             if (maxBet <= currentBet || minBet >= maxBet) {
@@ -100,6 +100,7 @@ public class Player implements IPlayer {
             }
         }
 
+        // TODO: fix the decideAction randomization logic
 //        return strategy.decideAction(gameState, this, playerIndex);
     }
 }
