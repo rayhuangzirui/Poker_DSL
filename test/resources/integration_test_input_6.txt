@@ -14,7 +14,7 @@ CREATE PLAYER Charlie {
 }
 
 CREATE STRATEGY Aggressive {
-    if (aggressiveness > 6) {
+    if (aggressiveness > 6 AND patience < 4) {
         bet 20
     } else {
         call 10
@@ -24,9 +24,9 @@ CREATE STRATEGY Aggressive {
 CREATE STRATEGY Conservative {
     if (patience > 5) {
         SET(patience, patience - 1)
-        call 5
+        call 5 OR bet 10
     } else {
-        fold
+        USE Aggressive
     }
 }
 
