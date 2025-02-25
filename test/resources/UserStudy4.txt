@@ -1,0 +1,55 @@
+CREATE PLAYER Allya {
+    patience: 0,
+    riskTolerance: 1000000,
+}
+
+CREATE STRATEGY HeadEmpty {
+    if (PROB < 20) {
+        fold
+    } else if (riskTolerance > 1000) {
+        bet 30
+    } else {
+        call 30
+    }
+}
+
+CREATE PLAYER DrunkMatthew {
+    patience: 1,
+    riskTolerance: 0,
+}
+
+USE STRATEGY (Allya, HeadEmpty)
+USE STRATEGY (DrunkMatthew, HeadEmpty)
+
+CREATE HAND h1 {
+    Players: Allya, DrunkMatthew
+    Balances: 100,100
+}
+
+SIMULATE HANDS (h1, 200)
+
+REPORT h1
+
+CREATE PLAYER Kevin {}
+
+CREATE STRATEGY NotHeadEmpty {
+    if (PROB > 40) {
+        bet 20
+    } else {
+        call any
+    }
+}
+
+USE STRATEGY (Kevin, NotHeadEmpty)
+
+CREATE GAME g1 {
+    Players: Allya, DrunkMatthew, Kevin
+    Balances: 100,100,100
+}
+
+SIMULATE GAMES (g1,100) {
+    max hands: 10
+    remaining players: 1
+}
+
+REPORT g1

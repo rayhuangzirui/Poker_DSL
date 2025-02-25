@@ -1,0 +1,50 @@
+
+CREATE PLAYER Chubby {
+	aggressiveness: 1000000,
+	patience: 0,
+	risktolerance: 1000000,
+}
+
+
+CREATE STRATEGY RiskItForTheBiscuit {
+	if (aggressiveness > 10) {
+		bet 10
+	} else {
+	    fold
+	}
+}
+
+
+USE STRATEGY (Chubby, RiskItForTheBiscuit)
+
+
+
+
+
+CREATE PLAYER  Senya {
+	SexySWEGirlieEnergy: 100,
+}
+
+
+CREATE STRATEGY SugarBaby {
+	if (SexySWEGirlieEnergy == 100) {
+		call 10
+	} else {
+	    call 10
+	}
+}
+
+
+USE STRATEGY (Senya, SugarBaby)
+
+
+CREATE HAND h1 {
+	Players: Chubby, Senya
+	Balances: 5000, 270
+}
+
+SIMULATE HANDS (h1, 200)
+
+
+REPORT h1
+

@@ -1,42 +1,54 @@
-CREATE PLAYER Bob {
-   patience: 5,
+CREATE PLAYER pTilted {
+    patience: 5,
 }
 
-CREATE PLAYER Jones {
-   patience: 3,
+CREATE PLAYER pModerate {
+    patience: 15,
 }
 
-CREATE PLAYER p3 {
-    patience: 10,
+CREATE PLAYER pPatient {
+    patience: 30,
 }
 
-CREATE STRATEGY justFold {
-    if (PROB > 50) {
+CREATE STRATEGY tight {
+    if (strength > 30) {
         SET (patience, patience + 1)
-        all in
+        fold
     } else {
         SET (patience, patience - 1)
-        fold
+        call 20
     }
 }
 
-CREATE STRATEGY myStrat {
-    if (STRENGTH > 0) {
-        bet 10
-    } else if (PROB > 4) {
-        call 10
+CREATE STRATEGY normal {
+    if (patience > 20) {
+        USE tilted
+    } else if (patience < 10) {
+        USE tilted
+    } else if (strength > 10) {
+        SET (patience, patience + 1)
+        call any
     } else {
-        USE justFold
+        SET (patience, patience - 1)
+        call any
     }
 }
 
-USE STRATEGY (Bob, myStrat)
-USE STRATEGY (Jones, myStrat)
-USE STRATEGY (p3, myStrat)
+CREATE STRATEGY tilted {
+    if (PROB < 50) {
+        all in
+    } else {
+        call any
+    }
+}
+
+USE STRATEGY (pTilted, normal)
+USE STRATEGY (pModerate, normal)
+USE STRATEGY (pPatient, normal)
 
 CREATE HAND h1 {
-    Players: Bob, Jones, p3
-    Balances: 100, 200, 300
+    Players: pTilted, pModerate, pPatient
+    Balances: 100, 100, 100
     HOLE CARDS: {
         Bob: AH, AD
         Jones: 2C, 7S
@@ -48,8 +60,8 @@ CREATE HAND h1 {
 }
 
 CREATE GAME g1 {
-    Players: Bob, Jones, p3
-    Balances: 100, 200, 300
+    Players: pTilted, pModerate, pPatient
+    Balances: 1000, 1000, 1000
 }
 
 SIMULATE HANDS (h1, 10)
