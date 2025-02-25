@@ -99,8 +99,9 @@ public class RoundManager implements IRoundManager{
         }
 
         float additionalCall = gs.getCurrentBet() - prevBet;
-        if (gs.getBalances()[index] < additionalCall) {
+        if (gs.getBalance(index) < additionalCall) {
             playerFold(gs, a, index);
+            return;
 //            throw new InvalidActionException(gs, a, "Player balance is less than call amount");
         }
         putMoneyInPot(gs, additionalCall, index);
