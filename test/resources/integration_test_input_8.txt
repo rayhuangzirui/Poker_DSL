@@ -7,7 +7,7 @@ CREATE PLAYER Player2 {
 }
 
 CREATE STRATEGY Basic {
-    if (strength > 50) {
+    if (STRENGTH > 50) {
         bet 10
     } else {
         call any

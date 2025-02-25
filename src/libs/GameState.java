@@ -228,13 +228,18 @@ public class GameState {
     }
 
     public float calcStrength(int playerIndex) {
-        Card[] communityCards = new Card[5];
-        System.arraycopy(getFlop(), 0, communityCards, 0, 3);
-        communityCards[3] = getTurn();
-        communityCards[4] = getRiver();
-        Card[] holeCards = new Card[2];
-        System.arraycopy(getHoleCards(), playerIndex * 2, holeCards, 0, 2);
-        FiveCardHand h = FiveCardHand.MakeBestHand(communityCards, holeCards);
+        Card[] cards = new Card[7];
+        if (getFlop() != null) {
+            System.arraycopy(getFlop(), 0, cards, 0, 3);
+        }
+        cards[3] = getTurn();
+        cards[4] = getRiver();
+        if (getHoleCards() != null) {
+            System.arraycopy(getHoleCards(), playerIndex*2, cards, 5, 2);
+        }
+        cards = Arrays.stream(cards).filter(Objects::nonNull).toArray(Card[]::new);
+
+        FiveCardHand h = FiveCardHand.MakeBestHand(cards);
         return 100 * ((float) h.getHandRank().ordinal() / HandRank.ROYAL_FLUSH.ordinal());
     }
 }

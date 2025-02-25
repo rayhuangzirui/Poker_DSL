@@ -12,10 +12,6 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
     private HandRank handRank;
 
     private FiveCardHand(Card[] cards, HandRank handRank) {
-        if (cards == null || cards.length != 5) {
-            throw new IllegalArgumentException("Cards must have 5 elements");
-        }
-
         this.cards = cards;
         this.handRank = handRank;
     }
@@ -245,7 +241,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
     }
 
     private static FiveCardHand MakeHighCard(Card[] cards) {
-        Card[] bestCards = SelectHighestCards(cards, 5);
+        Card[] bestCards = SelectHighestCards(cards, Math.min(5, cards.length));
         return new FiveCardHand(bestCards, HandRank.HIGH_CARD);
     }
 
@@ -259,6 +255,9 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
     }
 
     private static List<Card> SelectHighestCards(TreeMap<Rank, List<Card>> rankMap, int nCards) {
+        if (rankMap == null || rankMap.isEmpty()) {
+            return new ArrayList<>();
+        }
         List<Card> bestCards = new ArrayList<>();
         for (List<Card> cards : rankMap.values()) {
             bestCards.addAll(cards.subList(0, Math.min(
