@@ -4,9 +4,6 @@ CREATE PLAYER Player1 {
 CREATE PLAYER Player2 {
 }
 
-CREATE PLAYER Player3 {
-}
-
 CREATE STRATEGY Random {
     if (PROB < 50) {
         call any
@@ -17,11 +14,10 @@ CREATE STRATEGY Random {
 
 USE STRATEGY (Player1, Random)
 USE STRATEGY (Player2, Random)
-USE STRATEGY (Player3, Random)
 
 CREATE GAME g1 {
-    Players: Player1, Player2, Player3
-    Balances: 1000, 1000, 1000
+    Players: Player1, Player2
+    Balances: 1000, 1000
 }
 
 SIMULATE GAMES (g1, 10) {
