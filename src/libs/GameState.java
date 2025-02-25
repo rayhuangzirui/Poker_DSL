@@ -156,9 +156,9 @@ public class GameState {
     public GameState clone() {
         GameState gs = new GameState();
         gs.setPlayers(Arrays.copyOf(getPlayers(), getPlayers().length));
-        gs.setFolded(getFolded());
-        gs.setIsAllIn(getIsAllIn());
-        gs.setBalances(getBalances());
+        gs.setFolded(Arrays.copyOf(getFolded(), getFolded().length));
+        gs.setIsAllIn(Arrays.copyOf(getIsAllIn(), getIsAllIn().length));
+        gs.setBalances(Arrays.copyOf(getBalances(), getBalances().length));
         gs.setHoleCards(Arrays.copyOf(getHoleCards(), getHoleCards().length));
         gs.setSB(getSB());
         gs.setBB(getBB());

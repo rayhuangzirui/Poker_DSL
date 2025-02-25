@@ -74,7 +74,7 @@ public class Reporter implements IReporter {
         // iterate the results, for each result,
         // find winner's index, increment rv[index] to count the winning times
         for (GameState g: gs) {
-            int winner = findWinnerIndex(g.getBalances());
+            int winner = g.getWinnerIndex();
             rv[winner]++;
         }
 

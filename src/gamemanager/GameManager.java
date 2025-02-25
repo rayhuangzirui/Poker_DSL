@@ -51,6 +51,7 @@ public class GameManager implements IGameManager {
             throw new InvalidGameStateException(null, "GameState can not be null");
         }
         rm.handBetAmounts.clear();
+        gameState.getDeck().shuffle();
         while (gameState.getStreet() != Street.ROUND_OVER) {
             setGameState(rm.playRound(getGameState()));
         }

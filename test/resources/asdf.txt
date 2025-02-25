@@ -7,9 +7,12 @@ CREATE PLAYER Jones {
 }
 
 CREATE STRATEGY myStrat {
-    if (strength > 0) {
+    if (STRENGTH > 0) {
         bet 10
-    } else {
+    } else if (patience > 4) {
+        call 10
+    }
+    else {
         call 20
     }
 }

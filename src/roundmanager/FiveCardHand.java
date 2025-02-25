@@ -267,7 +267,7 @@ public class FiveCardHand implements Comparable<FiveCardHand> {
                 return bestCards;
             }
         }
-        throw new IllegalArgumentException("rankMap must have at least " + nCards + " cards");
+        return new ArrayList<>();
     }
 
     private static TreeMap<Rank, List<Card>> CreateRankMap(Card[] cards) {
