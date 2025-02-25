@@ -88,7 +88,7 @@ public class StrategyConditionVisitor extends PokerBaseVisitor<StrategyCondition
         } else if (attributeName.equals(BuiltInProperties.POSITION.toString())) {
             return comparison.apply((float) context.playerIndex(), value);
         } else if (attributeName.equals(BuiltInProperties.PROB.toString())) {
-            return comparison.apply((float) Math.random(), value);
+            return comparison.apply((float) Math.random() * 100, value);
         }
 
         // Check again in the player attributes, but this time case-insensitive

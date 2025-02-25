@@ -29,7 +29,7 @@ public class StrategyExpressionVisitor extends PokerBaseVisitor<StrategyExpressi
             } else if (attributeName.equals(StrategyConditionVisitor.BuiltInProperties.POSITION.toString())) {
                 attributeValue = context.playerIndex();
             } else if (attributeName.equals(StrategyConditionVisitor.BuiltInProperties.PROB.toString())) {
-                attributeValue = (int) Math.random();
+                attributeValue = (int) (Math.random() * 100);
             }
         }
 
