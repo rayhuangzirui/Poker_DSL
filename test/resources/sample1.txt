@@ -1,0 +1,37 @@
+CREATE PLAYER p1 {
+    patience: 0,
+}
+
+CREATE PLAYER p2 {
+    patience: 50,
+}
+
+CREATE PLAYER p3 {
+    patience: 100,
+}
+
+CREATE STRATEGY tilt {
+    if (STRENGTH > 10) {
+        SET (patience, patience + 10)
+        bet 10
+    } else if (patience < 50 AND PROB < 90) {
+        call 10
+    } else {
+        SET (patience, patience - 10)
+        fold
+    }
+}
+
+USE STRATEGY (p1, tilt)
+USE STRATEGY (p2, tilt)
+USE STRATEGY (p3, tilt)
+
+CREATE GAME g1 {
+    Players: p1, p2, p3,
+    Balances: 500, 500, 500,
+}
+
+SIMULATE GAMES (g1, 100) {
+    max hands: 100
+}
+REPORT g1
